@@ -23,16 +23,20 @@
       <button id="fast-run" type="button" title="지도 없이 최대 속도로 탐색" disabled>고속 탐색</button>
     </div>
     <output id="cadence-status" class="cadence">계산 대기</output>
-    <button id="open-notes" class="notes-button" aria-label="모델 가정과 출처">모델 가정</button>
+    <div class="toolbar-right">
+      <button id="open-link-comparison" type="button" class="link-comparison-entry">통신 방식 비교</button>
+      <button id="open-notes" class="notes-button" aria-label="모델 가정과 출처">모델 가정</button>
+    </div>
   </section>
 
   <section id="fast-panel" class="fast-panel" aria-labelledby="fast-title" hidden>
     <h2 id="fast-title">고속 탐색</h2>
     <p id="fast-target" class="muted"></p>
-    <dl class="fast-counts">
+    <p id="fast-phase" class="muted" hidden></p>
+    <dl class="fast-counts" id="fast-counts">
       <div><dt>평가 횟수</dt><dd id="fast-iterations">0</dd></div>
-      <div><dt>성공 횟수</dt><dd id="fast-successes">0</dd></div>
-      <div><dt>새 스냅샷</dt><dd id="fast-saved">0</dd></div>
+      <div><dt id="fast-success-label">성공 횟수</dt><dd id="fast-successes">0</dd></div>
+      <div id="fast-snapshot-count"><dt>새 스냅샷</dt><dd id="fast-saved">0</dd></div>
     </dl>
   </section>
 
@@ -143,13 +147,12 @@
           <label>탐색 방법<select id="strategy"><option value="random">설정 범위 안에서 무작위</option><option value="hybrid">순차 비교 → 조합 탐색</option><option value="sequential">한 항목씩 순서대로</option><option value="local">좋은 해 유지 · 주변 탐색</option></select></label>
           <label>탐색 모드<select id="search-mode"><option value="best">통과 조건 중 최선</option><option value="repeat">고정 조건 · 시드 반복</option></select></label>
           <label>평가 대상<select id="objective"><option value="both">BLE와 LoRa 모두</option><option value="ble">BLE Mesh</option><option value="lora">LoRa</option></select></label>
-          <div class="field-grid">
-            <label>난수 시드<input id="seed" type="number" min="0" max="4294967295" value="20261119"></label>
-            <p class="muted">시험 구간 0–1초</p>
-          </div>
+          <label>난수 시드<input id="seed" type="number" min="0" max="4294967295" value="20261119"></label>
         </div>
         <p class="muted">매 1초 전원 수신이 통과 기준입니다. 통과 조건은 갱신 공백, 패킷 도착률, P95 지연으로 비교합니다.</p>
         <p id="search-guidance" class="muted">환경을 고정하고 통신 설정을 비교합니다.</p>
+        <div class="tools validation-tools"><button type="button" id="run-ble-design">BLE 자동 설계</button><label class="check"><input id="ble-rc-only" type="checkbox" checked>RC 수집기 1개</label><button type="button" id="open-ble-design" hidden>자동 설계 결과</button></div>
+        <div class="tools validation-tools"><button type="button" id="open-lora-validation">LoRa 조합 검증</button><button type="button" id="open-ble-validation">BLE Mesh 조합 검증</button><button type="button" id="open-radio-result" hidden>검증 결과</button></div>
         <div class="tools"><button id="export">기록 저장</button><button id="import">조건 불러오기</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
       </section>
 
@@ -192,6 +195,50 @@
   <p id="snapshot-summary" class="muted"></p>
   <button type="button" id="snapshot-replay" disabled>지도에서 다시 보기</button>
 </dialog>
+<dialog id="radio-validation-settings" class="radio-dialog" aria-labelledby="radio-validation-title">
+  <header class="dialog-heading"><h2 id="radio-validation-title">LoRa 조합 검증</h2><form method="dialog"><button>닫기</button></form></header>
+  <form id="radio-validation-form">
+    <p id="radio-validation-scope"></p>
+    <p id="radio-validation-parameters" class="muted"></p>
+    <div class="field-grid">
+      <label>검증 최대 파고 · m<input id="radio-max-wave" type="number" min="0" max="3" step="0.25" value="2" required></label>
+      <label id="radio-lora-mode-label">LoRa 검증 방식<select id="radio-lora-mode"><option value="reliable">동기 슬롯·출력 조절</option><option value="ranges">기존 설정 범위</option></select></label>
+      <label id="radio-validation-timing-label">송신 요청 시점<select id="radio-validation-timing"><option value="standard">기본 분산 · 전부 동시</option><option value="all">4그룹 동시도 포함</option><option value="distributed">기본 분산만</option></select></label>
+      <label id="radio-lora-power-label">경기정 최대 출력 · dBm<input id="radio-lora-power" type="number" min="0" max="20" step="1" value="20" required></label>
+    </div>
+    <button class="primary">검증 시작</button>
+  </form>
+</dialog>
+<dialog id="radio-validation-result" class="radio-dialog" aria-labelledby="radio-result-title">
+  <header class="dialog-heading"><h2 id="radio-result-title">LoRa 조합 검증 결과</h2><form method="dialog"><button autofocus>닫기</button></form></header>
+  <div class="radio-result-body">
+    <strong id="radio-result-outcome"></strong>
+    <p id="radio-result-summary" class="muted"></p>
+    <p id="radio-result-failure" class="muted" hidden></p>
+    <button type="button" id="radio-result-snapshots" hidden>스냅샷 보기</button>
+  </div>
+</dialog>
+<dialog id="ble-area-settings" class="radio-dialog" aria-labelledby="ble-area-title">
+  <header class="dialog-heading"><h2 id="ble-area-title">수역 기준 BLE 중계기 계산</h2><form method="dialog"><button>닫기</button></form></header>
+  <form id="ble-area-form">
+    <p id="ble-area-profile" class="muted"></p>
+    <div class="field-grid">
+      <label>수역 길이 · m<input id="ble-area-length" type="number" min="200" max="10000" step="1" required></label>
+      <label>수역 폭 · m<input id="ble-area-width" type="number" min="100" max="5000" step="1" required></label>
+      <label>RC·중계 안테나 높이 · m<input id="ble-area-height" type="number" min="0.5" max="10" step="0.1" required></label>
+    </div>
+    <button class="primary">중계기 대수 계산</button>
+  </form>
+</dialog>
+<dialog id="ble-design-result" aria-labelledby="ble-design-title">
+  <header class="dialog-heading"><h2 id="ble-design-title">BLE 자동 설계</h2><form method="dialog"><button autofocus>닫기</button></form></header>
+  <div class="radio-result-body">
+    <strong id="ble-design-outcome"></strong>
+    <p id="ble-design-summary" class="muted"></p>
+    <canvas id="ble-design-map" width="640" height="176" aria-label="수집기와 지정 중계의 배치" hidden></canvas>
+    <button type="button" id="export-ble-design">설계·시험 JSON 저장</button>
+  </div>
+</dialog>
 <dialog id="fast-report" aria-labelledby="fast-report-title">
   <header class="dialog-heading"><h2 id="fast-report-title">고속 탐색 실패 분석</h2><form method="dialog"><button autofocus>닫기</button></form></header>
   <div class="fast-report-scope">
@@ -224,6 +271,55 @@
     <output id="range-preview" class="muted" aria-live="polite"></output>
     <div class="range-actions"><button type="button" id="reset-range">기본 범위</button><button type="submit" id="apply-range" class="primary">범위 적용</button></div>
   </form>
+</dialog>
+<dialog id="link-comparison" aria-labelledby="link-title">
+  <header class="link-heading">
+    <h2 id="link-title">통신 방식 비교</h2>
+    <div>
+      <button type="button" id="link-load">JSON 불러오기</button>
+      <button type="button" id="link-save" disabled>JSON 저장</button>
+      <form method="dialog"><button>닫기</button></form>
+      <input type="file" id="link-file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <div class="link-controls" id="comparison-controls"></div>
+  <div class="link-tabs" id="link-tabs" aria-label="통신 방식 비교 보기">
+    <button type="button" data-link-page="compare" aria-pressed="true">거리·처리량</button>
+    <button type="button" data-link-page="fleet" aria-pressed="false">30·100척</button>
+    <button type="button" data-link-page="details" aria-pressed="false">경기정별</button>
+    <button type="button" data-link-page="settings" aria-pressed="false">설정</button>
+    <button type="button" data-link-page="sources" aria-pressed="false">근거</button>
+    <output id="link-progress" aria-live="polite"></output>
+  </div>
+  <section data-link-panel="compare" class="link-results">
+    <div class="link-chart-head">
+      <label>그래프 <select id="link-graph-kind"><option value="offered">선택 주기에서 도착한 유효량</option><option value="capacity">기준을 충족하는 최대 유효량</option></select></label>
+      <span id="link-conditions"></span>
+      <span id="link-legend"></span>
+    </div>
+    <div class="link-plot"><canvas id="link-chart" role="img" aria-label="방식별 거리와 기한 내 수신한 유효 전송률"></canvas></div>
+    <div id="link-overview"></div>
+    <p class="link-footnote" id="link-overview-note"></p>
+  </section>
+  <section data-link-panel="fleet" hidden>
+    <div id="link-matrix"></div>
+    <p class="link-footnote">최대 갱신은 0.25Hz 간격, 20Hz까지 탐색합니다. 동일 거리의 최대 척수는 모든 배를 그 거리에 놓은 계산입니다.</p>
+    <div id="link-antenna-sweep"></div>
+  </section>
+  <section data-link-panel="details" hidden>
+    <div class="link-detail-controls">
+      <label>방식 <select id="link-mode"></select></label>
+      <label>배치 <select id="link-view"><option value="atRange">거리 비교 · 같은 비율로 코스 확대</option><option value="course">실제 코스 · 원래 거리</option><option value="one">참조 거리 · 단일 링크</option></select></label>
+      <label>경기정 <select id="link-boat"></select></label>
+      <button type="button" id="link-validate">8개 시드 검증</button>
+    </div>
+    <div id="link-detail"></div>
+  </section>
+  <section data-link-panel="settings" hidden>
+    <div class="link-subtabs" id="link-settings-tabs"></div>
+    <div id="link-settings-body"></div>
+  </section>
+  <section data-link-panel="sources" hidden id="link-sources"></section>
 </dialog>
 <script type="module" src="./app.js"></script>
 </body>

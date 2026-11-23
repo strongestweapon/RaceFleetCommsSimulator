@@ -4,10 +4,11 @@ const HULL_LENGTH = 4.24;
 
 // ILCA Race Management Policies (January 2025), §§6.5–6.6 and 7.2.
 export function ilcaCourse(config) {
-  const y = config.leewardOffset ?? ILCA_LEEWARD_OFFSET;
+  const bounds = config.courseBounds;
+  const y = bounds?.gateY ?? config.leewardOffset ?? ILCA_LEEWARD_OFFSET;
   const halfGate = HULL_LENGTH * 10 / 2;
-  return { halfLine: config.boats * HULL_LENGTH * 1.5 / 2,
-    windward: { x: 0, y: config.legLength, label: 'M1' },
+  return { halfLine: bounds?.halfLine ?? config.boats * HULL_LENGTH * 1.5 / 2,
+    bounds, windward: { x: 0, y: bounds?.windwardY ?? config.legLength, label: 'M1' },
     leeward: { x: 0, y, marks: [
       { x: -halfGate, y, label: '3S' },
       { x: halfGate, y, label: '3P' }
@@ -25,6 +26,13 @@ export function ilcaBoats(config, course, uniform, normal) {
     // Prefer a little initial clearance and cap attempts in crowded setups.
     for (let attempt = 0; attempt < 80; attempt++) {
       const point = sampleBoat(config, course, uniform, normal, gateSide);
+      if (course.bounds) {
+        const { halfWidth, minY, maxY } = course.bounds;
+        for (const p of [point, ...(point.courseAhead ?? [])]) {
+          p.x = Math.max(-halfWidth, Math.min(halfWidth, p.x));
+          p.y = Math.max(minY, Math.min(maxY, p.y));
+        }
+      }
       let clearance = Infinity;
       for (const boat of boats) clearance = Math.min(clearance, Math.hypot(boat.x - point.x, boat.y - point.y));
       if (clearance > bestClearance) { bestPoint = point; bestClearance = clearance; }
@@ -35,9 +43,9 @@ export function ilcaBoats(config, course, uniform, normal) {
   return boats;
 }
 
-function sampleBoat(c, { halfLine, windward, leeward }, random, noise, gateSide) {
+function sampleBoat(c, { halfLine, bounds, windward, leeward }, random, noise, gateSide) {
   const L = windward.y;
-  const spread = c.spacing * 4.6;
+  const spread = bounds ? bounds.halfWidth * .85 : c.spacing * 4.6;
   if (c.layout === 'ilcaStart') {
     // The fleet favours one end, with a thinner band along the rest of the line.
     const x = random() < 0.6

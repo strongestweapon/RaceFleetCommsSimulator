@@ -1,0 +1,2721 @@
+{
+  "modelVersion": "0.9.3",
+  "rcOnly": true,
+  "profile": {
+    "boats": 100,
+    "payload": 24,
+    "speed": 5,
+    "power": 8,
+    "legLength": 1100,
+    "waveHeights": [
+      0,
+      1,
+      2
+    ],
+    "wavePeriods": [
+      3,
+      6
+    ],
+    "screeningSeeds": [
+      20261119,
+      20365848
+    ],
+    "independentSeeds": [
+      52713962,
+      70240806,
+      2674696888,
+      628396935,
+      3105258081,
+      2772328737
+    ],
+    "auditSeeds": [
+      2516939450,
+      2267083626,
+      1934389892,
+      3453179472,
+      4107397471,
+      295684463,
+      1560744596,
+      3536326936
+    ]
+  },
+  "total": 121,
+  "eligible": 91,
+  "checked": 91,
+  "trials": 22512,
+  "result": {
+    "base": {
+      "boats": 100,
+      "spacing": 70,
+      "layout": "ilcaBeat",
+      "legLength": 1100,
+      "leewardOffset": 93,
+      "collectors": 1,
+      "speed": 5,
+      "waveHeight": 0,
+      "wavePeriod": 4,
+      "hz": 1,
+      "reportTiming": "default",
+      "payload": 24,
+      "duration": 1,
+      "deadline": 1,
+      "seed": 20261119,
+      "power": 8,
+      "boatHeight": 0.8,
+      "boatHeightSpread": 0.2,
+      "receiverHeight": 3,
+      "fade": 3,
+      "loss": 3,
+      "antennaShadow": 4,
+      "shadowSide": "stern",
+      "sf": 7,
+      "bw": 500,
+      "cr": 5,
+      "channels": 2,
+      "mac": "tdma",
+      "jitter": 0.3,
+      "channelSpacing": 1,
+      "adjacent": 45,
+      "relays": 15,
+      "ttl": 3,
+      "repeats": 1,
+      "scan": 100,
+      "bleSensitivity": -95,
+      "capture": 6,
+      "queueMs": 300,
+      "maxEvents": 600000
+    },
+    "profile": {
+      "boats": 100,
+      "payload": 24,
+      "speed": 5,
+      "power": 8,
+      "legLength": 1100,
+      "waveHeights": [
+        0,
+        1,
+        2
+      ],
+      "wavePeriods": [
+        3,
+        6
+      ],
+      "screeningSeeds": [
+        20261119,
+        20365848
+      ],
+      "independentSeeds": [
+        52713962,
+        70240806,
+        2674696888,
+        628396935,
+        3105258081,
+        2772328737
+      ],
+      "auditSeeds": [
+        2516939450,
+        2267083626,
+        1934389892,
+        3453179472,
+        4107397471,
+        295684463,
+        1560744596,
+        3536326936
+      ]
+    },
+    "plan": {
+      "sinks": [
+        "rc"
+      ],
+      "relays": [
+        "windward",
+        "pin",
+        "west",
+        "lowerMid",
+        "east"
+      ],
+      "height": 8,
+      "relayPower": 20,
+      "cacheDownstream": true,
+      "phy": "S8",
+      "copies": 2,
+      "marginDb": 3,
+      "backhaulMs": 0,
+      "sourceSlotStep": 0.25,
+      "relayPhys": {
+        "windward": "1M",
+        "pin": "2M",
+        "west": "2M",
+        "lowerMid": "2M",
+        "east": "1M"
+      },
+      "relayCopies": {
+        "windward": 2,
+        "pin": 2,
+        "west": 2,
+        "lowerMid": 1,
+        "east": 2
+      }
+    },
+    "budget": {
+      "sourceSlots": [
+        {
+          "phy": "S8",
+          "airMs": 2.96,
+          "widthMs": 3.75,
+          "startMs": 0
+        },
+        {
+          "phy": "S8",
+          "airMs": 2.96,
+          "widthMs": 3.75,
+          "startMs": 375
+        }
+      ],
+      "sourceMs": 750,
+      "relaySlots": [
+        {
+          "key": "windward",
+          "phy": "1M",
+          "copies": 2,
+          "airMs": 1.968,
+          "widthMs": 2.75,
+          "startMs": 752
+        },
+        {
+          "key": "pin",
+          "phy": "2M",
+          "copies": 2,
+          "airMs": 0.988,
+          "widthMs": 1.75,
+          "startMs": 820
+        },
+        {
+          "key": "west",
+          "phy": "2M",
+          "copies": 2,
+          "airMs": 0.988,
+          "widthMs": 1.75,
+          "startMs": 864
+        },
+        {
+          "key": "lowerMid",
+          "phy": "2M",
+          "copies": 1,
+          "airMs": 0.988,
+          "widthMs": 1.75,
+          "startMs": 908
+        },
+        {
+          "key": "east",
+          "phy": "1M",
+          "copies": 2,
+          "airMs": 1.968,
+          "widthMs": 2.75,
+          "startMs": 931
+        }
+      ],
+      "relayPackets": 12,
+      "relayMs": 237,
+      "setupMs": 10,
+      "reportsPerRelayPacket": 9,
+      "totalMs": 997,
+      "fits": true
+    },
+    "common": {
+      "total": 60,
+      "checked": 60,
+      "passed": 60,
+      "minReceived": 100,
+      "maxLatestMs": 952.709,
+      "maxP95Ms": 837.219,
+      "minMarginDb": 7.872192648169047,
+      "maxRelayed": 75,
+      "maxCached": 100,
+      "totalStranded": 0,
+      "totalUncovered": 0,
+      "firstFailure": null
+    },
+    "independent": {
+      "total": 180,
+      "checked": 180,
+      "passed": 180,
+      "minReceived": 100,
+      "maxLatestMs": 926.969,
+      "maxP95Ms": 874.219,
+      "minMarginDb": 4.483268046632801,
+      "maxRelayed": 93,
+      "maxCached": 100,
+      "totalStranded": 0,
+      "totalUncovered": 0,
+      "firstFailure": null
+    },
+    "interference": [
+      {
+        "channel": 2408,
+        "total": 180,
+        "checked": 180,
+        "passed": 180,
+        "minReceived": 100,
+        "maxLatestMs": 926.969,
+        "maxP95Ms": 875.969,
+        "minMarginDb": 4.435066822330242,
+        "maxRelayed": 95,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 0,
+        "firstFailure": null
+      },
+      {
+        "channel": 2432,
+        "total": 180,
+        "checked": 180,
+        "passed": 180,
+        "minReceived": 100,
+        "maxLatestMs": 960.959,
+        "maxP95Ms": 895.219,
+        "minMarginDb": 3.8231986612715616,
+        "maxRelayed": 96,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 0,
+        "firstFailure": null
+      },
+      {
+        "channel": 2456,
+        "total": 180,
+        "checked": 180,
+        "passed": 180,
+        "minReceived": 100,
+        "maxLatestMs": 960.959,
+        "maxP95Ms": 896.969,
+        "minMarginDb": 4.435066822330242,
+        "maxRelayed": 94,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 0,
+        "firstFailure": null
+      },
+      {
+        "channel": 2478,
+        "total": 180,
+        "checked": 180,
+        "passed": 180,
+        "minReceived": 100,
+        "maxLatestMs": 936.209,
+        "maxP95Ms": 879.469,
+        "minMarginDb": 4.401455740605471,
+        "maxRelayed": 95,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 0,
+        "firstFailure": null
+      }
+    ],
+    "nominalRangeM": [
+      923.8907493955569,
+      1066.8171457306596,
+      1192.737828708027
+    ],
+    "sites": [
+      {
+        "x": 318,
+        "y": 0,
+        "label": "RC",
+        "key": "rc",
+        "role": "collector"
+      },
+      {
+        "x": 0,
+        "y": 1100,
+        "label": "풍상 마크",
+        "key": "windward",
+        "role": "relay"
+      },
+      {
+        "x": -318,
+        "y": 0,
+        "label": "핀",
+        "key": "pin",
+        "role": "relay"
+      },
+      {
+        "x": -244.72,
+        "y": 605,
+        "label": "코스 중간 좌측",
+        "key": "west",
+        "role": "relay"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "label": "풍하 레그 중앙",
+        "key": "lowerMid",
+        "role": "relay"
+      },
+      {
+        "x": 244.72,
+        "y": 682,
+        "label": "코스 중간 우측",
+        "key": "east",
+        "role": "relay"
+      }
+    ],
+    "schedule": {
+      "channelsMHz": [
+        2408,
+        2432,
+        2456,
+        2478
+      ],
+      "channelRule": "(UTC second + index + copy) mod 4",
+      "clockErrorMs": 0.1,
+      "boats": [
+        {
+          "registrationSlot": 1,
+          "firstMs": 0,
+          "secondMs": 375
+        },
+        {
+          "registrationSlot": 2,
+          "firstMs": 3.75,
+          "secondMs": 378.75
+        },
+        {
+          "registrationSlot": 3,
+          "firstMs": 7.5,
+          "secondMs": 382.5
+        },
+        {
+          "registrationSlot": 4,
+          "firstMs": 11.25,
+          "secondMs": 386.25
+        },
+        {
+          "registrationSlot": 5,
+          "firstMs": 15,
+          "secondMs": 390
+        },
+        {
+          "registrationSlot": 6,
+          "firstMs": 18.75,
+          "secondMs": 393.75
+        },
+        {
+          "registrationSlot": 7,
+          "firstMs": 22.5,
+          "secondMs": 397.5
+        },
+        {
+          "registrationSlot": 8,
+          "firstMs": 26.25,
+          "secondMs": 401.25
+        },
+        {
+          "registrationSlot": 9,
+          "firstMs": 30,
+          "secondMs": 405
+        },
+        {
+          "registrationSlot": 10,
+          "firstMs": 33.75,
+          "secondMs": 408.75
+        },
+        {
+          "registrationSlot": 11,
+          "firstMs": 37.5,
+          "secondMs": 412.5
+        },
+        {
+          "registrationSlot": 12,
+          "firstMs": 41.25,
+          "secondMs": 416.25
+        },
+        {
+          "registrationSlot": 13,
+          "firstMs": 45,
+          "secondMs": 420
+        },
+        {
+          "registrationSlot": 14,
+          "firstMs": 48.75,
+          "secondMs": 423.75
+        },
+        {
+          "registrationSlot": 15,
+          "firstMs": 52.5,
+          "secondMs": 427.5
+        },
+        {
+          "registrationSlot": 16,
+          "firstMs": 56.25,
+          "secondMs": 431.25
+        },
+        {
+          "registrationSlot": 17,
+          "firstMs": 60,
+          "secondMs": 435
+        },
+        {
+          "registrationSlot": 18,
+          "firstMs": 63.75,
+          "secondMs": 438.75
+        },
+        {
+          "registrationSlot": 19,
+          "firstMs": 67.5,
+          "secondMs": 442.5
+        },
+        {
+          "registrationSlot": 20,
+          "firstMs": 71.25,
+          "secondMs": 446.25
+        },
+        {
+          "registrationSlot": 21,
+          "firstMs": 75,
+          "secondMs": 450
+        },
+        {
+          "registrationSlot": 22,
+          "firstMs": 78.75,
+          "secondMs": 453.75
+        },
+        {
+          "registrationSlot": 23,
+          "firstMs": 82.5,
+          "secondMs": 457.5
+        },
+        {
+          "registrationSlot": 24,
+          "firstMs": 86.25,
+          "secondMs": 461.25
+        },
+        {
+          "registrationSlot": 25,
+          "firstMs": 90,
+          "secondMs": 465
+        },
+        {
+          "registrationSlot": 26,
+          "firstMs": 93.75,
+          "secondMs": 468.75
+        },
+        {
+          "registrationSlot": 27,
+          "firstMs": 97.5,
+          "secondMs": 472.5
+        },
+        {
+          "registrationSlot": 28,
+          "firstMs": 101.25,
+          "secondMs": 476.25
+        },
+        {
+          "registrationSlot": 29,
+          "firstMs": 105,
+          "secondMs": 480
+        },
+        {
+          "registrationSlot": 30,
+          "firstMs": 108.75,
+          "secondMs": 483.75
+        },
+        {
+          "registrationSlot": 31,
+          "firstMs": 112.5,
+          "secondMs": 487.5
+        },
+        {
+          "registrationSlot": 32,
+          "firstMs": 116.25,
+          "secondMs": 491.25
+        },
+        {
+          "registrationSlot": 33,
+          "firstMs": 120,
+          "secondMs": 495
+        },
+        {
+          "registrationSlot": 34,
+          "firstMs": 123.75,
+          "secondMs": 498.75
+        },
+        {
+          "registrationSlot": 35,
+          "firstMs": 127.5,
+          "secondMs": 502.5
+        },
+        {
+          "registrationSlot": 36,
+          "firstMs": 131.25,
+          "secondMs": 506.25
+        },
+        {
+          "registrationSlot": 37,
+          "firstMs": 135,
+          "secondMs": 510
+        },
+        {
+          "registrationSlot": 38,
+          "firstMs": 138.75,
+          "secondMs": 513.75
+        },
+        {
+          "registrationSlot": 39,
+          "firstMs": 142.5,
+          "secondMs": 517.5
+        },
+        {
+          "registrationSlot": 40,
+          "firstMs": 146.25,
+          "secondMs": 521.25
+        },
+        {
+          "registrationSlot": 41,
+          "firstMs": 150,
+          "secondMs": 525
+        },
+        {
+          "registrationSlot": 42,
+          "firstMs": 153.75,
+          "secondMs": 528.75
+        },
+        {
+          "registrationSlot": 43,
+          "firstMs": 157.5,
+          "secondMs": 532.5
+        },
+        {
+          "registrationSlot": 44,
+          "firstMs": 161.25,
+          "secondMs": 536.25
+        },
+        {
+          "registrationSlot": 45,
+          "firstMs": 165,
+          "secondMs": 540
+        },
+        {
+          "registrationSlot": 46,
+          "firstMs": 168.75,
+          "secondMs": 543.75
+        },
+        {
+          "registrationSlot": 47,
+          "firstMs": 172.5,
+          "secondMs": 547.5
+        },
+        {
+          "registrationSlot": 48,
+          "firstMs": 176.25,
+          "secondMs": 551.25
+        },
+        {
+          "registrationSlot": 49,
+          "firstMs": 180,
+          "secondMs": 555
+        },
+        {
+          "registrationSlot": 50,
+          "firstMs": 183.75,
+          "secondMs": 558.75
+        },
+        {
+          "registrationSlot": 51,
+          "firstMs": 187.5,
+          "secondMs": 562.5
+        },
+        {
+          "registrationSlot": 52,
+          "firstMs": 191.25,
+          "secondMs": 566.25
+        },
+        {
+          "registrationSlot": 53,
+          "firstMs": 195,
+          "secondMs": 570
+        },
+        {
+          "registrationSlot": 54,
+          "firstMs": 198.75,
+          "secondMs": 573.75
+        },
+        {
+          "registrationSlot": 55,
+          "firstMs": 202.5,
+          "secondMs": 577.5
+        },
+        {
+          "registrationSlot": 56,
+          "firstMs": 206.25,
+          "secondMs": 581.25
+        },
+        {
+          "registrationSlot": 57,
+          "firstMs": 210,
+          "secondMs": 585
+        },
+        {
+          "registrationSlot": 58,
+          "firstMs": 213.75,
+          "secondMs": 588.75
+        },
+        {
+          "registrationSlot": 59,
+          "firstMs": 217.5,
+          "secondMs": 592.5
+        },
+        {
+          "registrationSlot": 60,
+          "firstMs": 221.25,
+          "secondMs": 596.25
+        },
+        {
+          "registrationSlot": 61,
+          "firstMs": 225,
+          "secondMs": 600
+        },
+        {
+          "registrationSlot": 62,
+          "firstMs": 228.75,
+          "secondMs": 603.75
+        },
+        {
+          "registrationSlot": 63,
+          "firstMs": 232.5,
+          "secondMs": 607.5
+        },
+        {
+          "registrationSlot": 64,
+          "firstMs": 236.25,
+          "secondMs": 611.25
+        },
+        {
+          "registrationSlot": 65,
+          "firstMs": 240,
+          "secondMs": 615
+        },
+        {
+          "registrationSlot": 66,
+          "firstMs": 243.75,
+          "secondMs": 618.75
+        },
+        {
+          "registrationSlot": 67,
+          "firstMs": 247.5,
+          "secondMs": 622.5
+        },
+        {
+          "registrationSlot": 68,
+          "firstMs": 251.25,
+          "secondMs": 626.25
+        },
+        {
+          "registrationSlot": 69,
+          "firstMs": 255,
+          "secondMs": 630
+        },
+        {
+          "registrationSlot": 70,
+          "firstMs": 258.75,
+          "secondMs": 633.75
+        },
+        {
+          "registrationSlot": 71,
+          "firstMs": 262.5,
+          "secondMs": 637.5
+        },
+        {
+          "registrationSlot": 72,
+          "firstMs": 266.25,
+          "secondMs": 641.25
+        },
+        {
+          "registrationSlot": 73,
+          "firstMs": 270,
+          "secondMs": 645
+        },
+        {
+          "registrationSlot": 74,
+          "firstMs": 273.75,
+          "secondMs": 648.75
+        },
+        {
+          "registrationSlot": 75,
+          "firstMs": 277.5,
+          "secondMs": 652.5
+        },
+        {
+          "registrationSlot": 76,
+          "firstMs": 281.25,
+          "secondMs": 656.25
+        },
+        {
+          "registrationSlot": 77,
+          "firstMs": 285,
+          "secondMs": 660
+        },
+        {
+          "registrationSlot": 78,
+          "firstMs": 288.75,
+          "secondMs": 663.75
+        },
+        {
+          "registrationSlot": 79,
+          "firstMs": 292.5,
+          "secondMs": 667.5
+        },
+        {
+          "registrationSlot": 80,
+          "firstMs": 296.25,
+          "secondMs": 671.25
+        },
+        {
+          "registrationSlot": 81,
+          "firstMs": 300,
+          "secondMs": 675
+        },
+        {
+          "registrationSlot": 82,
+          "firstMs": 303.75,
+          "secondMs": 678.75
+        },
+        {
+          "registrationSlot": 83,
+          "firstMs": 307.5,
+          "secondMs": 682.5
+        },
+        {
+          "registrationSlot": 84,
+          "firstMs": 311.25,
+          "secondMs": 686.25
+        },
+        {
+          "registrationSlot": 85,
+          "firstMs": 315,
+          "secondMs": 690
+        },
+        {
+          "registrationSlot": 86,
+          "firstMs": 318.75,
+          "secondMs": 693.75
+        },
+        {
+          "registrationSlot": 87,
+          "firstMs": 322.5,
+          "secondMs": 697.5
+        },
+        {
+          "registrationSlot": 88,
+          "firstMs": 326.25,
+          "secondMs": 701.25
+        },
+        {
+          "registrationSlot": 89,
+          "firstMs": 330,
+          "secondMs": 705
+        },
+        {
+          "registrationSlot": 90,
+          "firstMs": 333.75,
+          "secondMs": 708.75
+        },
+        {
+          "registrationSlot": 91,
+          "firstMs": 337.5,
+          "secondMs": 712.5
+        },
+        {
+          "registrationSlot": 92,
+          "firstMs": 341.25,
+          "secondMs": 716.25
+        },
+        {
+          "registrationSlot": 93,
+          "firstMs": 345,
+          "secondMs": 720
+        },
+        {
+          "registrationSlot": 94,
+          "firstMs": 348.75,
+          "secondMs": 723.75
+        },
+        {
+          "registrationSlot": 95,
+          "firstMs": 352.5,
+          "secondMs": 727.5
+        },
+        {
+          "registrationSlot": 96,
+          "firstMs": 356.25,
+          "secondMs": 731.25
+        },
+        {
+          "registrationSlot": 97,
+          "firstMs": 360,
+          "secondMs": 735
+        },
+        {
+          "registrationSlot": 98,
+          "firstMs": 363.75,
+          "secondMs": 738.75
+        },
+        {
+          "registrationSlot": 99,
+          "firstMs": 367.5,
+          "secondMs": 742.5
+        },
+        {
+          "registrationSlot": 100,
+          "firstMs": 371.25,
+          "secondMs": 746.25
+        }
+      ]
+    },
+    "audit": {
+      "clean": {
+        "total": 240,
+        "checked": 240,
+        "passed": 240,
+        "minReceived": 100,
+        "maxLatestMs": 960.959,
+        "maxP95Ms": 938.959,
+        "minMarginDb": 4.125044181111377,
+        "maxRelayed": 94,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 0,
+        "firstFailure": null
+      },
+      "interference": [
+        {
+          "channel": 2408,
+          "total": 240,
+          "checked": 240,
+          "passed": 240,
+          "minReceived": 100,
+          "maxLatestMs": 988.459,
+          "maxP95Ms": 952.709,
+          "minMarginDb": 4.108203748515535,
+          "maxRelayed": 94,
+          "maxCached": 100,
+          "totalStranded": 0,
+          "totalUncovered": 0,
+          "firstFailure": null
+        },
+        {
+          "channel": 2432,
+          "total": 240,
+          "checked": 240,
+          "passed": 238,
+          "minReceived": 99,
+          "maxLatestMs": 991.209,
+          "maxP95Ms": 952.709,
+          "minMarginDb": 3.6899076396507837,
+          "maxRelayed": 95,
+          "maxCached": 100,
+          "totalStranded": 2,
+          "totalUncovered": 0,
+          "firstFailure": {
+            "layout": "ilcaBeat",
+            "waveHeight": 2,
+            "wavePeriod": 6,
+            "seed": 2516939450,
+            "received": 99,
+            "stranded": 1,
+            "uncovered": 0,
+            "cached": {
+              "windward": 90,
+              "pin": 95,
+              "west": 98,
+              "lowerMid": 100,
+              "east": 99
+            },
+            "details": [
+              {
+                "boat": 15,
+                "source": [
+                  {
+                    "from": 15,
+                    "to": "rc",
+                    "distanceM": 909.8850684751582,
+                    "timeMs": 55.955000000000005,
+                    "phy": "S8",
+                    "channelMHz": 2408,
+                    "marginDb": -8.666313004875661,
+                    "rssiDbm": -111.66631300487566,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": 15,
+                    "to": "windward",
+                    "distanceM": 639.1072640289152,
+                    "timeMs": 55.955000000000005,
+                    "phy": "S8",
+                    "channelMHz": 2408,
+                    "marginDb": -3.6616206486310148,
+                    "rssiDbm": -106.66162064863101,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": 15,
+                    "to": "pin",
+                    "distanceM": 588.3409626601878,
+                    "timeMs": 55.955000000000005,
+                    "phy": "S8",
+                    "channelMHz": 2408,
+                    "marginDb": 1.631027226319958,
+                    "rssiDbm": -101.36897277368004,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": 15,
+                    "to": "west",
+                    "distanceM": 135.46602936592114,
+                    "timeMs": 55.955000000000005,
+                    "phy": "S8",
+                    "channelMHz": 2408,
+                    "marginDb": 12.619073392952274,
+                    "rssiDbm": -90.38092660704773,
+                    "outcome": "decoded"
+                  },
+                  {
+                    "from": 15,
+                    "to": "lowerMid",
+                    "distanceM": 413.99557146216813,
+                    "timeMs": 55.955000000000005,
+                    "phy": "S8",
+                    "channelMHz": 2408,
+                    "marginDb": 8.260923669638004,
+                    "rssiDbm": -94.739076330362,
+                    "outcome": "decoded"
+                  },
+                  {
+                    "from": 15,
+                    "to": "east",
+                    "distanceM": 630.9212883752454,
+                    "timeMs": 55.955000000000005,
+                    "phy": "S8",
+                    "channelMHz": 2408,
+                    "marginDb": 0.49824774400053684,
+                    "rssiDbm": -102.50175225599946,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": 15,
+                    "to": "rc",
+                    "distanceM": 909.6980239401585,
+                    "timeMs": 430.9549999999999,
+                    "phy": "S8",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  },
+                  {
+                    "from": 15,
+                    "to": "windward",
+                    "distanceM": 638.0118370994396,
+                    "timeMs": 430.9549999999999,
+                    "phy": "S8",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  },
+                  {
+                    "from": 15,
+                    "to": "pin",
+                    "distanceM": 588.9783925666707,
+                    "timeMs": 430.9549999999999,
+                    "phy": "S8",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  },
+                  {
+                    "from": 15,
+                    "to": "west",
+                    "distanceM": 134.51243346016386,
+                    "timeMs": 430.9549999999999,
+                    "phy": "S8",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  },
+                  {
+                    "from": 15,
+                    "to": "lowerMid",
+                    "distanceM": 413.5067744838598,
+                    "timeMs": 430.9549999999999,
+                    "phy": "S8",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  },
+                  {
+                    "from": 15,
+                    "to": "east",
+                    "distanceM": 629.9623015264821,
+                    "timeMs": 430.9549999999999,
+                    "phy": "S8",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  }
+                ],
+                "relay": [
+                  {
+                    "from": "west",
+                    "to": "rc",
+                    "distanceM": 826.2437887209803,
+                    "timeMs": 867.219,
+                    "phy": "2M",
+                    "channelMHz": 2478,
+                    "marginDb": 0.6869682957745766,
+                    "rssiDbm": -88.31303170422542,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": "west",
+                    "to": "lowerMid",
+                    "distanceM": 307.9884387440542,
+                    "timeMs": 867.219,
+                    "phy": "2M",
+                    "channelMHz": 2478,
+                    "marginDb": 9.343120563145519,
+                    "rssiDbm": -79.65687943685448,
+                    "outcome": "decoded"
+                  },
+                  {
+                    "from": "west",
+                    "to": "east",
+                    "distanceM": 495.45990110199637,
+                    "timeMs": 867.219,
+                    "phy": "2M",
+                    "channelMHz": 2478,
+                    "marginDb": 2.9589134647448674,
+                    "rssiDbm": -86.04108653525513,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": "west",
+                    "to": "rc",
+                    "distanceM": 826.2437887209803,
+                    "timeMs": 888.219,
+                    "phy": "2M",
+                    "channelMHz": 2408,
+                    "marginDb": 0.6869682957745766,
+                    "rssiDbm": -88.31303170422542,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": "west",
+                    "to": "lowerMid",
+                    "distanceM": 307.9884387440542,
+                    "timeMs": 888.219,
+                    "phy": "2M",
+                    "channelMHz": 2408,
+                    "marginDb": 9.343120563145519,
+                    "rssiDbm": -79.65687943685448,
+                    "outcome": "decoded"
+                  },
+                  {
+                    "from": "west",
+                    "to": "east",
+                    "distanceM": 495.45990110199637,
+                    "timeMs": 888.219,
+                    "phy": "2M",
+                    "channelMHz": 2408,
+                    "marginDb": 2.9589134647448674,
+                    "rssiDbm": -86.04108653525513,
+                    "outcome": "weak"
+                  },
+                  {
+                    "from": "lowerMid",
+                    "to": "rc",
+                    "distanceM": 525.2123380119701,
+                    "timeMs": 911.219,
+                    "phy": "2M",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  },
+                  {
+                    "from": "lowerMid",
+                    "to": "east",
+                    "distanceM": 359.9776081925097,
+                    "timeMs": 911.219,
+                    "phy": "2M",
+                    "channelMHz": 2432,
+                    "marginDb": null,
+                    "rssiDbm": null,
+                    "outcome": "blocked"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "channel": 2456,
+          "total": 240,
+          "checked": 240,
+          "passed": 240,
+          "minReceived": 100,
+          "maxLatestMs": 993.959,
+          "maxP95Ms": 971.959,
+          "minMarginDb": 4.125044181111377,
+          "maxRelayed": 95,
+          "maxCached": 100,
+          "totalStranded": 0,
+          "totalUncovered": 0,
+          "firstFailure": null
+        },
+        {
+          "channel": 2478,
+          "total": 240,
+          "checked": 240,
+          "passed": 240,
+          "minReceived": 100,
+          "maxLatestMs": 995.9090000000001,
+          "maxP95Ms": 958.209,
+          "minMarginDb": 3.5995175531800356,
+          "maxRelayed": 96,
+          "maxCached": 100,
+          "totalStranded": 0,
+          "totalUncovered": 0,
+          "firstFailure": null
+        }
+      ]
+    }
+  },
+  "compact": {
+    "base": {
+      "boats": 100,
+      "spacing": 70,
+      "layout": "ilcaBeat",
+      "legLength": 1100,
+      "leewardOffset": 93,
+      "collectors": 1,
+      "speed": 5,
+      "waveHeight": 0,
+      "wavePeriod": 4,
+      "hz": 1,
+      "reportTiming": "default",
+      "payload": 24,
+      "duration": 1,
+      "deadline": 1,
+      "seed": 20261119,
+      "power": 8,
+      "boatHeight": 0.8,
+      "boatHeightSpread": 0.2,
+      "receiverHeight": 3,
+      "fade": 3,
+      "loss": 3,
+      "antennaShadow": 4,
+      "shadowSide": "stern",
+      "sf": 7,
+      "bw": 500,
+      "cr": 5,
+      "channels": 2,
+      "mac": "tdma",
+      "jitter": 0.3,
+      "channelSpacing": 1,
+      "adjacent": 45,
+      "relays": 15,
+      "ttl": 3,
+      "repeats": 1,
+      "scan": 100,
+      "bleSensitivity": -95,
+      "capture": 6,
+      "queueMs": 300,
+      "maxEvents": 600000
+    },
+    "profile": {
+      "boats": 100,
+      "payload": 24,
+      "speed": 5,
+      "power": 8,
+      "legLength": 1100,
+      "waveHeights": [
+        0,
+        1,
+        2
+      ],
+      "wavePeriods": [
+        3,
+        6
+      ],
+      "screeningSeeds": [
+        20261119,
+        20365848
+      ],
+      "independentSeeds": [
+        52713962,
+        70240806,
+        2674696888,
+        628396935,
+        3105258081,
+        2772328737
+      ],
+      "auditSeeds": [
+        2516939450,
+        2267083626,
+        1934389892,
+        3453179472,
+        4107397471,
+        295684463,
+        1560744596,
+        3536326936
+      ]
+    },
+    "plan": {
+      "relayPhys": {
+        "windward": "1M",
+        "pin": "2M",
+        "lowerMid": "2M",
+        "east": "1M"
+      },
+      "relayCopies": {
+        "windward": 2,
+        "pin": 2,
+        "lowerMid": 2,
+        "east": 2
+      },
+      "sinks": [
+        "rc"
+      ],
+      "relays": [
+        "windward",
+        "pin",
+        "lowerMid",
+        "east"
+      ],
+      "relayNext": {
+        "windward": "east"
+      },
+      "height": 8,
+      "relayPower": 20,
+      "phy": "S8",
+      "copies": 2,
+      "marginDb": 3,
+      "backhaulMs": 0,
+      "sourceSlotStep": 0.25
+    },
+    "budget": {
+      "sourceSlots": [
+        {
+          "phy": "S8",
+          "airMs": 2.96,
+          "widthMs": 3.75,
+          "startMs": 0
+        },
+        {
+          "phy": "S8",
+          "airMs": 2.96,
+          "widthMs": 3.75,
+          "startMs": 375
+        }
+      ],
+      "sourceMs": 750,
+      "relaySlots": [
+        {
+          "key": "windward",
+          "phy": "1M",
+          "copies": 2,
+          "airMs": 1.968,
+          "widthMs": 2.75,
+          "startMs": 752
+        },
+        {
+          "key": "pin",
+          "phy": "2M",
+          "copies": 2,
+          "airMs": 0.988,
+          "widthMs": 1.75,
+          "startMs": 820
+        },
+        {
+          "key": "lowerMid",
+          "phy": "2M",
+          "copies": 2,
+          "airMs": 0.988,
+          "widthMs": 1.75,
+          "startMs": 864
+        },
+        {
+          "key": "east",
+          "phy": "1M",
+          "copies": 2,
+          "airMs": 1.968,
+          "widthMs": 2.75,
+          "startMs": 908
+        }
+      ],
+      "relayPackets": 12,
+      "relayMs": 216,
+      "setupMs": 8,
+      "reportsPerRelayPacket": 9,
+      "totalMs": 974,
+      "fits": true
+    },
+    "common": {
+      "total": 60,
+      "checked": 60,
+      "passed": 60,
+      "minReceived": 100,
+      "maxLatestMs": 937.959,
+      "maxP95Ms": 835.469,
+      "minMarginDb": 3.001703916264617,
+      "maxRelayed": 75,
+      "maxCached": 100,
+      "totalStranded": 0,
+      "totalUncovered": 0,
+      "firstFailure": null
+    },
+    "independent": {
+      "total": 180,
+      "checked": 180,
+      "passed": 180,
+      "minReceived": 100,
+      "maxLatestMs": 935.209,
+      "maxP95Ms": 882.9190000000001,
+      "minMarginDb": 3.311667525780024,
+      "maxRelayed": 93,
+      "maxCached": 100,
+      "totalStranded": 0,
+      "totalUncovered": 0,
+      "firstFailure": null
+    },
+    "interference": [
+      {
+        "channel": 2408,
+        "total": 180,
+        "checked": 180,
+        "passed": 179,
+        "minReceived": 99,
+        "maxLatestMs": 959.959,
+        "maxP95Ms": 903.9190000000001,
+        "minMarginDb": 3.311667525780024,
+        "maxRelayed": 95,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 1,
+        "firstFailure": {
+          "layout": "ilcaBeat",
+          "waveHeight": 2,
+          "wavePeriod": 3,
+          "seed": 2772328737,
+          "received": 99,
+          "stranded": 0,
+          "uncovered": 1,
+          "cached": {
+            "windward": 94,
+            "pin": 84,
+            "lowerMid": 67,
+            "east": 98
+          },
+          "details": [
+            {
+              "boat": 64,
+              "source": [
+                {
+                  "from": 64,
+                  "to": "rc",
+                  "distanceM": 779.6559982132959,
+                  "timeMs": 239.705,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 64,
+                  "to": "windward",
+                  "distanceM": 530.7264629937846,
+                  "timeMs": 239.705,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 64,
+                  "to": "pin",
+                  "distanceM": 616.2870817984408,
+                  "timeMs": 239.705,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 64,
+                  "to": "lowerMid",
+                  "distanceM": 255.81369214375172,
+                  "timeMs": 239.705,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 64,
+                  "to": "east",
+                  "distanceM": 431.774142834651,
+                  "timeMs": 239.705,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 64,
+                  "to": "rc",
+                  "distanceM": 779.790161224694,
+                  "timeMs": 614.705,
+                  "phy": "S8",
+                  "channelMHz": 2432,
+                  "marginDb": -5.767488117135301,
+                  "rssiDbm": -108.7674881171353,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 64,
+                  "to": "windward",
+                  "distanceM": 529.5689703712375,
+                  "timeMs": 614.705,
+                  "phy": "S8",
+                  "channelMHz": 2432,
+                  "marginDb": 0.06408028512534258,
+                  "rssiDbm": -102.93591971487466,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 64,
+                  "to": "pin",
+                  "distanceM": 617.3749527027511,
+                  "timeMs": 614.705,
+                  "phy": "S8",
+                  "channelMHz": 2432,
+                  "marginDb": 2.9152136342617325,
+                  "rssiDbm": -100.08478636573827,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 64,
+                  "to": "lowerMid",
+                  "distanceM": 255.84209089272844,
+                  "timeMs": 614.705,
+                  "phy": "S8",
+                  "channelMHz": 2432,
+                  "marginDb": 0.7435034877782272,
+                  "rssiDbm": -102.25649651222177,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 64,
+                  "to": "east",
+                  "distanceM": 430.7282698355267,
+                  "timeMs": 614.705,
+                  "phy": "S8",
+                  "channelMHz": 2432,
+                  "marginDb": 2.67165239686841,
+                  "rssiDbm": -100.32834760313159,
+                  "outcome": "weak"
+                }
+              ],
+              "relay": []
+            }
+          ]
+        }
+      },
+      {
+        "channel": 2432,
+        "total": 180,
+        "checked": 180,
+        "passed": 180,
+        "minReceived": 100,
+        "maxLatestMs": 937.959,
+        "maxP95Ms": 891.719,
+        "minMarginDb": 3.134927564661808,
+        "maxRelayed": 96,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 0,
+        "firstFailure": null
+      },
+      {
+        "channel": 2456,
+        "total": 180,
+        "checked": 180,
+        "passed": 178,
+        "minReceived": 99,
+        "maxLatestMs": 968.209,
+        "maxP95Ms": 886.469,
+        "minMarginDb": 3.311667525780024,
+        "maxRelayed": 94,
+        "maxCached": 100,
+        "totalStranded": 1,
+        "totalUncovered": 1,
+        "firstFailure": {
+          "layout": "ilcaBeat",
+          "waveHeight": 2,
+          "wavePeriod": 3,
+          "seed": 628396935,
+          "received": 99,
+          "stranded": 0,
+          "uncovered": 1,
+          "cached": {
+            "windward": 91,
+            "pin": 81,
+            "lowerMid": 96,
+            "east": 95
+          },
+          "details": [
+            {
+              "boat": 60,
+              "source": [
+                {
+                  "from": 60,
+                  "to": "rc",
+                  "distanceM": 939.8882170335185,
+                  "timeMs": 224.705,
+                  "phy": "S8",
+                  "channelMHz": 2456,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 60,
+                  "to": "windward",
+                  "distanceM": 591.1472933127575,
+                  "timeMs": 224.705,
+                  "phy": "S8",
+                  "channelMHz": 2456,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 60,
+                  "to": "pin",
+                  "distanceM": 641.726085108615,
+                  "timeMs": 224.705,
+                  "phy": "S8",
+                  "channelMHz": 2456,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 60,
+                  "to": "lowerMid",
+                  "distanceM": 431.8943822800144,
+                  "timeMs": 224.705,
+                  "phy": "S8",
+                  "channelMHz": 2456,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 60,
+                  "to": "east",
+                  "distanceM": 616.91886491993,
+                  "timeMs": 224.705,
+                  "phy": "S8",
+                  "channelMHz": 2456,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 60,
+                  "to": "rc",
+                  "distanceM": 940.6189871373127,
+                  "timeMs": 599.705,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": -22.029183554717562,
+                  "rssiDbm": -125.02918355471756,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 60,
+                  "to": "windward",
+                  "distanceM": 591.0890779057136,
+                  "timeMs": 599.705,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": -1.3123237928721494,
+                  "rssiDbm": -104.31232379287215,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 60,
+                  "to": "pin",
+                  "distanceM": 642.2707126757177,
+                  "timeMs": 599.705,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": 1.2737652283784655,
+                  "rssiDbm": -101.72623477162153,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 60,
+                  "to": "lowerMid",
+                  "distanceM": 432.60766858423085,
+                  "timeMs": 599.705,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": -0.3043684927164634,
+                  "rssiDbm": -103.30436849271646,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 60,
+                  "to": "east",
+                  "distanceM": 617.4138630710822,
+                  "timeMs": 599.705,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": -1.8028218707839017,
+                  "rssiDbm": -104.8028218707839,
+                  "outcome": "weak"
+                }
+              ],
+              "relay": []
+            }
+          ]
+        }
+      },
+      {
+        "channel": 2478,
+        "total": 180,
+        "checked": 180,
+        "passed": 179,
+        "minReceived": 99,
+        "maxLatestMs": 935.209,
+        "maxP95Ms": 895.219,
+        "minMarginDb": 3.311667525780024,
+        "maxRelayed": 95,
+        "maxCached": 100,
+        "totalStranded": 0,
+        "totalUncovered": 1,
+        "firstFailure": {
+          "layout": "ilcaBeat",
+          "waveHeight": 2,
+          "wavePeriod": 3,
+          "seed": 52713962,
+          "received": 99,
+          "stranded": 0,
+          "uncovered": 1,
+          "cached": {
+            "windward": 98,
+            "pin": 75,
+            "lowerMid": 94,
+            "east": 98
+          },
+          "details": [
+            {
+              "boat": 26,
+              "source": [
+                {
+                  "from": 26,
+                  "to": "rc",
+                  "distanceM": 853.7531446308161,
+                  "timeMs": 97.205,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 26,
+                  "to": "windward",
+                  "distanceM": 770.3751439763946,
+                  "timeMs": 97.205,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 26,
+                  "to": "pin",
+                  "distanceM": 456.4940781257858,
+                  "timeMs": 97.205,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 26,
+                  "to": "lowerMid",
+                  "distanceM": 410.25102447905215,
+                  "timeMs": 97.205,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 26,
+                  "to": "east",
+                  "distanceM": 694.7699762554831,
+                  "timeMs": 97.205,
+                  "phy": "S8",
+                  "channelMHz": 2478,
+                  "marginDb": null,
+                  "rssiDbm": null,
+                  "outcome": "blocked"
+                },
+                {
+                  "from": 26,
+                  "to": "rc",
+                  "distanceM": 854.6147878246894,
+                  "timeMs": 472.2049999999999,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": -5.434291652456281,
+                  "rssiDbm": -108.43429165245628,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 26,
+                  "to": "windward",
+                  "distanceM": 770.1624264234466,
+                  "timeMs": 472.2049999999999,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": -1.0797717326129117,
+                  "rssiDbm": -104.07977173261291,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 26,
+                  "to": "pin",
+                  "distanceM": 457.24426912704615,
+                  "timeMs": 472.2049999999999,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": 0.31531604193369844,
+                  "rssiDbm": -102.6846839580663,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 26,
+                  "to": "lowerMid",
+                  "distanceM": 410.91385557793325,
+                  "timeMs": 472.2049999999999,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": 1.3253266229255019,
+                  "rssiDbm": -101.6746733770745,
+                  "outcome": "weak"
+                },
+                {
+                  "from": 26,
+                  "to": "east",
+                  "distanceM": 695.136466429305,
+                  "timeMs": 472.2049999999999,
+                  "phy": "S8",
+                  "channelMHz": 2408,
+                  "marginDb": -12.565924811133314,
+                  "rssiDbm": -115.56592481113331,
+                  "outcome": "weak"
+                }
+              ],
+              "relay": []
+            }
+          ]
+        }
+      }
+    ],
+    "nominalRangeM": [
+      923.8907493955569,
+      1066.8171457306596,
+      1192.737828708027
+    ],
+    "sites": [
+      {
+        "x": 318,
+        "y": 0,
+        "label": "RC",
+        "key": "rc",
+        "role": "collector"
+      },
+      {
+        "x": 0,
+        "y": 1100,
+        "label": "풍상 마크",
+        "key": "windward",
+        "role": "relay"
+      },
+      {
+        "x": -318,
+        "y": 0,
+        "label": "핀",
+        "key": "pin",
+        "role": "relay"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "label": "풍하 레그 중앙",
+        "key": "lowerMid",
+        "role": "relay"
+      },
+      {
+        "x": 244.72,
+        "y": 682,
+        "label": "코스 중간 우측",
+        "key": "east",
+        "role": "relay"
+      }
+    ],
+    "schedule": {
+      "channelsMHz": [
+        2408,
+        2432,
+        2456,
+        2478
+      ],
+      "channelRule": "(UTC second + index + copy) mod 4",
+      "clockErrorMs": 0.1,
+      "boats": [
+        {
+          "registrationSlot": 1,
+          "firstMs": 0,
+          "secondMs": 375
+        },
+        {
+          "registrationSlot": 2,
+          "firstMs": 3.75,
+          "secondMs": 378.75
+        },
+        {
+          "registrationSlot": 3,
+          "firstMs": 7.5,
+          "secondMs": 382.5
+        },
+        {
+          "registrationSlot": 4,
+          "firstMs": 11.25,
+          "secondMs": 386.25
+        },
+        {
+          "registrationSlot": 5,
+          "firstMs": 15,
+          "secondMs": 390
+        },
+        {
+          "registrationSlot": 6,
+          "firstMs": 18.75,
+          "secondMs": 393.75
+        },
+        {
+          "registrationSlot": 7,
+          "firstMs": 22.5,
+          "secondMs": 397.5
+        },
+        {
+          "registrationSlot": 8,
+          "firstMs": 26.25,
+          "secondMs": 401.25
+        },
+        {
+          "registrationSlot": 9,
+          "firstMs": 30,
+          "secondMs": 405
+        },
+        {
+          "registrationSlot": 10,
+          "firstMs": 33.75,
+          "secondMs": 408.75
+        },
+        {
+          "registrationSlot": 11,
+          "firstMs": 37.5,
+          "secondMs": 412.5
+        },
+        {
+          "registrationSlot": 12,
+          "firstMs": 41.25,
+          "secondMs": 416.25
+        },
+        {
+          "registrationSlot": 13,
+          "firstMs": 45,
+          "secondMs": 420
+        },
+        {
+          "registrationSlot": 14,
+          "firstMs": 48.75,
+          "secondMs": 423.75
+        },
+        {
+          "registrationSlot": 15,
+          "firstMs": 52.5,
+          "secondMs": 427.5
+        },
+        {
+          "registrationSlot": 16,
+          "firstMs": 56.25,
+          "secondMs": 431.25
+        },
+        {
+          "registrationSlot": 17,
+          "firstMs": 60,
+          "secondMs": 435
+        },
+        {
+          "registrationSlot": 18,
+          "firstMs": 63.75,
+          "secondMs": 438.75
+        },
+        {
+          "registrationSlot": 19,
+          "firstMs": 67.5,
+          "secondMs": 442.5
+        },
+        {
+          "registrationSlot": 20,
+          "firstMs": 71.25,
+          "secondMs": 446.25
+        },
+        {
+          "registrationSlot": 21,
+          "firstMs": 75,
+          "secondMs": 450
+        },
+        {
+          "registrationSlot": 22,
+          "firstMs": 78.75,
+          "secondMs": 453.75
+        },
+        {
+          "registrationSlot": 23,
+          "firstMs": 82.5,
+          "secondMs": 457.5
+        },
+        {
+          "registrationSlot": 24,
+          "firstMs": 86.25,
+          "secondMs": 461.25
+        },
+        {
+          "registrationSlot": 25,
+          "firstMs": 90,
+          "secondMs": 465
+        },
+        {
+          "registrationSlot": 26,
+          "firstMs": 93.75,
+          "secondMs": 468.75
+        },
+        {
+          "registrationSlot": 27,
+          "firstMs": 97.5,
+          "secondMs": 472.5
+        },
+        {
+          "registrationSlot": 28,
+          "firstMs": 101.25,
+          "secondMs": 476.25
+        },
+        {
+          "registrationSlot": 29,
+          "firstMs": 105,
+          "secondMs": 480
+        },
+        {
+          "registrationSlot": 30,
+          "firstMs": 108.75,
+          "secondMs": 483.75
+        },
+        {
+          "registrationSlot": 31,
+          "firstMs": 112.5,
+          "secondMs": 487.5
+        },
+        {
+          "registrationSlot": 32,
+          "firstMs": 116.25,
+          "secondMs": 491.25
+        },
+        {
+          "registrationSlot": 33,
+          "firstMs": 120,
+          "secondMs": 495
+        },
+        {
+          "registrationSlot": 34,
+          "firstMs": 123.75,
+          "secondMs": 498.75
+        },
+        {
+          "registrationSlot": 35,
+          "firstMs": 127.5,
+          "secondMs": 502.5
+        },
+        {
+          "registrationSlot": 36,
+          "firstMs": 131.25,
+          "secondMs": 506.25
+        },
+        {
+          "registrationSlot": 37,
+          "firstMs": 135,
+          "secondMs": 510
+        },
+        {
+          "registrationSlot": 38,
+          "firstMs": 138.75,
+          "secondMs": 513.75
+        },
+        {
+          "registrationSlot": 39,
+          "firstMs": 142.5,
+          "secondMs": 517.5
+        },
+        {
+          "registrationSlot": 40,
+          "firstMs": 146.25,
+          "secondMs": 521.25
+        },
+        {
+          "registrationSlot": 41,
+          "firstMs": 150,
+          "secondMs": 525
+        },
+        {
+          "registrationSlot": 42,
+          "firstMs": 153.75,
+          "secondMs": 528.75
+        },
+        {
+          "registrationSlot": 43,
+          "firstMs": 157.5,
+          "secondMs": 532.5
+        },
+        {
+          "registrationSlot": 44,
+          "firstMs": 161.25,
+          "secondMs": 536.25
+        },
+        {
+          "registrationSlot": 45,
+          "firstMs": 165,
+          "secondMs": 540
+        },
+        {
+          "registrationSlot": 46,
+          "firstMs": 168.75,
+          "secondMs": 543.75
+        },
+        {
+          "registrationSlot": 47,
+          "firstMs": 172.5,
+          "secondMs": 547.5
+        },
+        {
+          "registrationSlot": 48,
+          "firstMs": 176.25,
+          "secondMs": 551.25
+        },
+        {
+          "registrationSlot": 49,
+          "firstMs": 180,
+          "secondMs": 555
+        },
+        {
+          "registrationSlot": 50,
+          "firstMs": 183.75,
+          "secondMs": 558.75
+        },
+        {
+          "registrationSlot": 51,
+          "firstMs": 187.5,
+          "secondMs": 562.5
+        },
+        {
+          "registrationSlot": 52,
+          "firstMs": 191.25,
+          "secondMs": 566.25
+        },
+        {
+          "registrationSlot": 53,
+          "firstMs": 195,
+          "secondMs": 570
+        },
+        {
+          "registrationSlot": 54,
+          "firstMs": 198.75,
+          "secondMs": 573.75
+        },
+        {
+          "registrationSlot": 55,
+          "firstMs": 202.5,
+          "secondMs": 577.5
+        },
+        {
+          "registrationSlot": 56,
+          "firstMs": 206.25,
+          "secondMs": 581.25
+        },
+        {
+          "registrationSlot": 57,
+          "firstMs": 210,
+          "secondMs": 585
+        },
+        {
+          "registrationSlot": 58,
+          "firstMs": 213.75,
+          "secondMs": 588.75
+        },
+        {
+          "registrationSlot": 59,
+          "firstMs": 217.5,
+          "secondMs": 592.5
+        },
+        {
+          "registrationSlot": 60,
+          "firstMs": 221.25,
+          "secondMs": 596.25
+        },
+        {
+          "registrationSlot": 61,
+          "firstMs": 225,
+          "secondMs": 600
+        },
+        {
+          "registrationSlot": 62,
+          "firstMs": 228.75,
+          "secondMs": 603.75
+        },
+        {
+          "registrationSlot": 63,
+          "firstMs": 232.5,
+          "secondMs": 607.5
+        },
+        {
+          "registrationSlot": 64,
+          "firstMs": 236.25,
+          "secondMs": 611.25
+        },
+        {
+          "registrationSlot": 65,
+          "firstMs": 240,
+          "secondMs": 615
+        },
+        {
+          "registrationSlot": 66,
+          "firstMs": 243.75,
+          "secondMs": 618.75
+        },
+        {
+          "registrationSlot": 67,
+          "firstMs": 247.5,
+          "secondMs": 622.5
+        },
+        {
+          "registrationSlot": 68,
+          "firstMs": 251.25,
+          "secondMs": 626.25
+        },
+        {
+          "registrationSlot": 69,
+          "firstMs": 255,
+          "secondMs": 630
+        },
+        {
+          "registrationSlot": 70,
+          "firstMs": 258.75,
+          "secondMs": 633.75
+        },
+        {
+          "registrationSlot": 71,
+          "firstMs": 262.5,
+          "secondMs": 637.5
+        },
+        {
+          "registrationSlot": 72,
+          "firstMs": 266.25,
+          "secondMs": 641.25
+        },
+        {
+          "registrationSlot": 73,
+          "firstMs": 270,
+          "secondMs": 645
+        },
+        {
+          "registrationSlot": 74,
+          "firstMs": 273.75,
+          "secondMs": 648.75
+        },
+        {
+          "registrationSlot": 75,
+          "firstMs": 277.5,
+          "secondMs": 652.5
+        },
+        {
+          "registrationSlot": 76,
+          "firstMs": 281.25,
+          "secondMs": 656.25
+        },
+        {
+          "registrationSlot": 77,
+          "firstMs": 285,
+          "secondMs": 660
+        },
+        {
+          "registrationSlot": 78,
+          "firstMs": 288.75,
+          "secondMs": 663.75
+        },
+        {
+          "registrationSlot": 79,
+          "firstMs": 292.5,
+          "secondMs": 667.5
+        },
+        {
+          "registrationSlot": 80,
+          "firstMs": 296.25,
+          "secondMs": 671.25
+        },
+        {
+          "registrationSlot": 81,
+          "firstMs": 300,
+          "secondMs": 675
+        },
+        {
+          "registrationSlot": 82,
+          "firstMs": 303.75,
+          "secondMs": 678.75
+        },
+        {
+          "registrationSlot": 83,
+          "firstMs": 307.5,
+          "secondMs": 682.5
+        },
+        {
+          "registrationSlot": 84,
+          "firstMs": 311.25,
+          "secondMs": 686.25
+        },
+        {
+          "registrationSlot": 85,
+          "firstMs": 315,
+          "secondMs": 690
+        },
+        {
+          "registrationSlot": 86,
+          "firstMs": 318.75,
+          "secondMs": 693.75
+        },
+        {
+          "registrationSlot": 87,
+          "firstMs": 322.5,
+          "secondMs": 697.5
+        },
+        {
+          "registrationSlot": 88,
+          "firstMs": 326.25,
+          "secondMs": 701.25
+        },
+        {
+          "registrationSlot": 89,
+          "firstMs": 330,
+          "secondMs": 705
+        },
+        {
+          "registrationSlot": 90,
+          "firstMs": 333.75,
+          "secondMs": 708.75
+        },
+        {
+          "registrationSlot": 91,
+          "firstMs": 337.5,
+          "secondMs": 712.5
+        },
+        {
+          "registrationSlot": 92,
+          "firstMs": 341.25,
+          "secondMs": 716.25
+        },
+        {
+          "registrationSlot": 93,
+          "firstMs": 345,
+          "secondMs": 720
+        },
+        {
+          "registrationSlot": 94,
+          "firstMs": 348.75,
+          "secondMs": 723.75
+        },
+        {
+          "registrationSlot": 95,
+          "firstMs": 352.5,
+          "secondMs": 727.5
+        },
+        {
+          "registrationSlot": 96,
+          "firstMs": 356.25,
+          "secondMs": 731.25
+        },
+        {
+          "registrationSlot": 97,
+          "firstMs": 360,
+          "secondMs": 735
+        },
+        {
+          "registrationSlot": 98,
+          "firstMs": 363.75,
+          "secondMs": 738.75
+        },
+        {
+          "registrationSlot": 99,
+          "firstMs": 367.5,
+          "secondMs": 742.5
+        },
+        {
+          "registrationSlot": 100,
+          "firstMs": 371.25,
+          "secondMs": 746.25
+        }
+      ]
+    }
+  },
+  "closest": {
+    "plan": {
+      "relayPhys": {
+        "windward": "1M",
+        "pin": "2M",
+        "lowerMid": "2M",
+        "east": "1M"
+      },
+      "relayCopies": {
+        "windward": 1,
+        "pin": 1,
+        "lowerMid": 1,
+        "east": 1
+      },
+      "sinks": [
+        "rc"
+      ],
+      "relays": [
+        "windward",
+        "pin",
+        "lowerMid",
+        "east"
+      ],
+      "relayNext": {
+        "windward": "east"
+      },
+      "height": 8,
+      "relayPower": 20,
+      "phy": "S8",
+      "copies": 2,
+      "marginDb": 3,
+      "backhaulMs": 0,
+      "sourceSlotStep": 0.25
+    },
+    "common": {
+      "total": 60,
+      "checked": 60,
+      "passed": 60,
+      "minReceived": 100,
+      "maxLatestMs": 862.959,
+      "maxP95Ms": 802.469,
+      "minMarginDb": 3.001703916264617,
+      "maxRelayed": 75,
+      "maxCached": 100,
+      "totalStranded": 0,
+      "totalUncovered": 0,
+      "firstFailure": null
+    },
+    "independent": {
+      "total": 180,
+      "checked": 180,
+      "passed": 180,
+      "minReceived": 100,
+      "maxLatestMs": 860.209,
+      "maxP95Ms": 828.9190000000001,
+      "minMarginDb": 3.311667525780024,
+      "maxRelayed": 93,
+      "maxCached": 100,
+      "totalStranded": 0,
+      "totalUncovered": 0,
+      "firstFailure": null
+    }
+  },
+  "windwardComparison": {
+    "scenario": {
+      "boats": 100,
+      "spacing": 70,
+      "layout": "ilcaMark",
+      "legLength": 1100,
+      "leewardOffset": 93,
+      "collectors": 1,
+      "speed": 5,
+      "waveHeight": 2,
+      "wavePeriod": 3,
+      "hz": 1,
+      "reportTiming": "default",
+      "payload": 24,
+      "duration": 1,
+      "deadline": 1,
+      "seed": 2772328737,
+      "power": 8,
+      "boatHeight": 0.8,
+      "boatHeightSpread": 0.2,
+      "receiverHeight": 3,
+      "fade": 3,
+      "loss": 3,
+      "antennaShadow": 4,
+      "shadowSide": "stern",
+      "sf": 7,
+      "bw": 500,
+      "cr": 5,
+      "channels": 2,
+      "mac": "tdma",
+      "jitter": 0.3,
+      "channelSpacing": 1,
+      "adjacent": 45,
+      "relays": 15,
+      "ttl": 3,
+      "repeats": 1,
+      "scan": 100,
+      "bleSensitivity": -95,
+      "capture": 6,
+      "queueMs": 300,
+      "maxEvents": 600000
+    },
+    "directAtWindward": [
+      {
+        "height": 3,
+        "received": 0,
+        "example": {
+          "boat": 1,
+          "source": [
+            {
+              "from": 1,
+              "to": "rc",
+              "distanceM": 1070.964200861595,
+              "timeMs": 3.58,
+              "phy": "S8",
+              "channelMHz": 2432,
+              "marginDb": -11.227414952184702,
+              "rssiDbm": -114.2274149521847,
+              "outcome": "weak"
+            },
+            {
+              "from": 1,
+              "to": "rc",
+              "distanceM": 1071.8758473361993,
+              "timeMs": 403.5799999999999,
+              "phy": "S8",
+              "channelMHz": 2456,
+              "marginDb": -12.45678462510142,
+              "rssiDbm": -115.45678462510142,
+              "outcome": "weak"
+            }
+          ],
+          "relay": []
+        }
+      },
+      {
+        "height": 6,
+        "received": 4,
+        "example": {
+          "boat": 1,
+          "source": [
+            {
+              "from": 1,
+              "to": "rc",
+              "distanceM": 1070.964200861595,
+              "timeMs": 3.58,
+              "phy": "S8",
+              "channelMHz": 2432,
+              "marginDb": -5.206815038905077,
+              "rssiDbm": -108.20681503890508,
+              "outcome": "weak"
+            },
+            {
+              "from": 1,
+              "to": "rc",
+              "distanceM": 1071.8758473361993,
+              "timeMs": 403.5799999999999,
+              "phy": "S8",
+              "channelMHz": 2456,
+              "marginDb": -6.436184711821795,
+              "rssiDbm": -109.4361847118218,
+              "outcome": "weak"
+            }
+          ],
+          "relay": []
+        }
+      }
+    ]
+  },
+  "shortReportComparison": {
+    "payload": 16,
+    "plan": {
+      "sinks": [
+        "rc"
+      ],
+      "relays": [
+        "windward",
+        "pin",
+        "west",
+        "lowerMid",
+        "east"
+      ],
+      "height": 8,
+      "relayPower": 20,
+      "cacheDownstream": true,
+      "phy": "S8",
+      "copies": 2,
+      "marginDb": 3,
+      "backhaulMs": 0,
+      "sourceSlotStep": 0.25,
+      "relayPhys": {
+        "windward": "1M",
+        "pin": "2M",
+        "west": "S2",
+        "lowerMid": "2M",
+        "east": "1M"
+      },
+      "relayCopies": {
+        "windward": 2,
+        "pin": 2,
+        "west": 2,
+        "lowerMid": 2,
+        "east": 2
+      }
+    },
+    "budget": {
+      "sourceSlots": [
+        {
+          "phy": "S8",
+          "airMs": 2.448,
+          "widthMs": 3.25,
+          "startMs": 0
+        },
+        {
+          "phy": "S8",
+          "airMs": 2.448,
+          "widthMs": 3.25,
+          "startMs": 325
+        }
+      ],
+      "sourceMs": 650,
+      "relaySlots": [
+        {
+          "key": "windward",
+          "phy": "1M",
+          "copies": 2,
+          "airMs": 2.072,
+          "widthMs": 3,
+          "startMs": 652
+        },
+        {
+          "key": "pin",
+          "phy": "2M",
+          "copies": 2,
+          "airMs": 1.04,
+          "widthMs": 2,
+          "startMs": 702
+        },
+        {
+          "key": "west",
+          "phy": "S2",
+          "copies": 2,
+          "airMs": 4.446,
+          "widthMs": 5.25,
+          "startMs": 736
+        },
+        {
+          "key": "lowerMid",
+          "phy": "2M",
+          "copies": 2,
+          "airMs": 1.04,
+          "widthMs": 2,
+          "startMs": 822
+        },
+        {
+          "key": "east",
+          "phy": "1M",
+          "copies": 2,
+          "airMs": 2.072,
+          "widthMs": 3,
+          "startMs": 856
+        }
+      ],
+      "relayPackets": 8,
+      "relayMs": 244,
+      "setupMs": 10,
+      "reportsPerRelayPacket": 14,
+      "totalMs": 904,
+      "fits": true
+    },
+    "trials": [
+      {
+        "blockedChannel": null,
+        "total": 480,
+        "passed": 480,
+        "minReceived": 100,
+        "maxLatestMs": 876.6360000000001
+      },
+      {
+        "blockedChannel": 2408,
+        "total": 480,
+        "passed": 480,
+        "minReceived": 100,
+        "maxLatestMs": 885.6360000000001
+      },
+      {
+        "blockedChannel": 2432,
+        "total": 480,
+        "passed": 480,
+        "minReceived": 100,
+        "maxLatestMs": 897.6360000000001
+      },
+      {
+        "blockedChannel": 2456,
+        "total": 480,
+        "passed": 480,
+        "minReceived": 100,
+        "maxLatestMs": 900.6360000000001
+      },
+      {
+        "blockedChannel": 2478,
+        "total": 480,
+        "passed": 480,
+        "minReceived": 100,
+        "maxLatestMs": 876.6360000000001
+      }
+    ]
+  }
+}

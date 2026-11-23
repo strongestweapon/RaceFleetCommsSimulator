@@ -11,7 +11,17 @@
       "../engine.js",
       "../ilca-course.js",
       "../worker.js",
-      "../lora-100-best-snapshot.json"
+      "../radio-validation.js",
+      "../scheduled-ble.js",
+      "../ble-auto-design.js",
+      "../ble-area-design.js",
+      "../lora-reliability.js",
+      "../link-comparison.js",
+      "../link-comparison-ui.js",
+      "../link-comparison-worker.js",
+      "../link-comparison-notes.js",
+      "../lora-100-best-snapshot.json",
+      "../lora-100-reliability-2m.json"
     ]
   },
   "app": {

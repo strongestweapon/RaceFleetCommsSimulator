@@ -47,6 +47,7 @@ export function normalize(input = {}) {
   const c = { ...DEFAULTS, ...input };
   for (const key of Object.keys(SPACE)) {
     if (key === 'duration') continue; // Public engine also supports custom durations in 1–30 s.
+    if (key === 'channels' && c.loraSchedule && (c.channels === 6 || c.channels === 8)) continue;
     const v = SPACE[key];
     if (RANGED.has(key)) {
       const number = Number(c[key]);
@@ -58,12 +59,34 @@ export function normalize(input = {}) {
   c.duration = clamp(Number(c.duration) || DEFAULTS.duration, 1, 30);
   c.deadline = clamp(Number(c.deadline) || 1, 0.1, 5);
   c.seed = Number(c.seed) >>> 0;
+  if (c.loraSchedule && typeof c.loraSchedule === 'object' && !Array.isArray(c.loraSchedule)) {
+    const plan = c.loraSchedule;
+    c.loraSchedule = { ...plan,
+      copies: clamp(Math.round(Number(plan.copies) || 1), 1, Math.min(3, c.channels)),
+      clockErrorMs: Number.isFinite(plan.clockErrorMs) ? clamp(plan.clockErrorMs, 0, 20) : 1,
+      overheadBytes: clamp(Math.round(Number(plan.overheadBytes) || 0), 0, 32),
+      sensitivityMarginDb: clamp(Number(plan.sensitivityMarginDb) || 0, 0, 20),
+      targetRssi: Number.isFinite(plan.targetRssi) ? clamp(plan.targetRssi, -130, -60) : null,
+      minPower: Number.isFinite(plan.minPower) ? clamp(plan.minPower, -9, c.power) : 0,
+    };
+  } else delete c.loraSchedule;
   return c;
 }
 export function loraAirtime({ sf = 7, bw = 500, cr = 5, payload = 24, implicit = true, crc = true, preamble = 8 }) {
   const ts = 2 ** sf / (bw * 1000), de = ts >= 0.016 ? 1 : 0;
   const symbols = 8 + Math.max(0, Math.ceil((8 * payload - 4 * sf + 28 + (crc ? 16 : 0) - (implicit ? 20 : 0)) / (4 * (sf - 2 * de))) * cr);
   return (preamble + 4.25 + symbols) * ts;
+}
+export function loraScheduleBudget(config) {
+  const schedule = config.loraSchedule;
+  const copies = schedule?.copies ?? 1;
+  const payloadBytes = config.payload + (schedule?.overheadBytes ?? 0);
+  const airtimeMs = loraAirtime({ ...config, payload: payloadBytes, implicit: !schedule?.explicitHeader }) * 1000;
+  const slots = Math.ceil(config.boats / config.channels);
+  const slotMs = 1000 / (config.hz * copies * slots);
+  // Clock error is relative to UTC, so consecutive nodes can differ by twice the bound.
+  const guardMs = schedule ? 2 * schedule.clockErrorMs : 3 * config.jitter;
+  return { copies, payloadBytes, airtimeMs, slots, slotMs, guardMs, fits: airtimeMs + guardMs <= slotMs + 1e-9 };
 }
 export function bleSegments(payload) {
   // Vendor opcode 3 B, TransMIC 4 B. Unsegmented access PDU <= 11 B.
@@ -78,6 +101,10 @@ export function bleSegments(payload) {
 }
 export function sensitivity(c, kind) {
   if (kind === 'ble') return c.bleSensitivity;
+  if (c.loraSchedule?.receiver === 'sx1302-125' && c.mac === 'tdma' && c.bw === 125) {
+    // SX1302 datasheet Table 3-6, SX1250 and LNA reference design.
+    return [-127, -129, -132.5, -135.5, -138, -141][c.sf - 7];
+  }
   // Datasheet Rev 2.2 lists SF7/SF12 endpoints, NOT the intermediate SFs.
   // Interpolation is an explicit screening assumption; CR coding gain is excluded.
   const [sf7, sf12] = {125: [-124, -137], 250: [-121, -134], 500: [-117, -129]}[c.bw];
@@ -88,6 +115,14 @@ export function pathLoss(distance, freqMHz, ht, hr) {
   const free = 20 * Math.log10(d) + 20 * Math.log10(freqMHz) - 27.55;
   const twoRay = 40 * Math.log10(d) - 20 * Math.log10(ht) - 20 * Math.log10(hr);
   return Math.max(free, twoRay);
+}
+export function loraTransmitPower(config, node, rc, time) {
+  const schedule = config.loraSchedule;
+  if (config.mac !== 'tdma' || schedule?.targetRssi == null) return config.power;
+  const speed = config.speed * (node.speedFactor ?? 1) * .514444;
+  const { x, y } = positionAtDistance(node, speed * Math.floor(time + 1e-8));
+  const loss = pathLoss(Math.hypot(rc.x - x, rc.y - y), 922.55, config.boatHeight, config.receiverHeight) + config.loss;
+  return clamp(Math.ceil(schedule.targetRssi + loss), schedule.minPower ?? 0, config.power);
 }
 export function makeScene(c) {
   const r = rng(c.seed ^ 0x9E3779B9), n = c.boats, side = Math.ceil(Math.sqrt(n)), s = c.spacing;
@@ -151,7 +186,12 @@ export function waveState(c, x, y, t) {
 }
 export function nodeState(c, node, t) {
   const speed = node.collector ? 0 : c.speed * (node.speedFactor ?? 1) * 0.514444;
-  const { x, y, heading, waypointsPassed } = positionAtDistance(node, speed * t);
+  let { x, y, heading, waypointsPassed } = positionAtDistance(node, speed * t);
+  if (c.courseBounds) {
+    const { halfWidth, minY, maxY } = c.courseBounds;
+    x = clamp(x, -halfWidth, halfWidth);
+    y = clamp(y, minY, maxY);
+  }
   const wave = waveState(c, x, y, t), roll = wave.roll * (node.collector ? 0.5 : 1);
   const mountHeight = node.collector ? c.receiverHeight : c.boatHeight + (node.heightOffset ?? 0) * c.boatHeightSpread;
   return { ...node, x, y, heading, waypointsPassed, speed, roll, elevation: wave.elevation, waveFade: wave.fade,
@@ -312,7 +352,10 @@ export function simulate(input, kind = 'lora', customScene = null, diagnose = fa
   const propagation = cachedPropagation ?? createPropagation(c, scene, kind);
   if (cachedPropagation) propagation.reset();
   const { power, linear } = propagation;
-  const sens = sensitivity(c, kind), threshold = 10 ** (c.capture / 10), heap = new Heap(), active = new Set();
+  const scheduled = kind === 'lora' && c.mac === 'tdma' ? c.loraSchedule : null;
+  const slotBudget = scheduled ? loraScheduleBudget(c) : null;
+  const sens = sensitivity(c, kind) + (scheduled?.sensitivityMarginDb ?? 0);
+  const threshold = 10 ** (c.capture / 10), heap = new Heap(), active = new Set();
   const messages = [], next = new Float64Array(count), radioUntil = new Float64Array(count), airtimeByChannel = new Float64Array(kind === 'ble' ? 3 : c.channels);
   const txByNode = new Uint32Array(count), cache = Array.from({ length: count }, () => new Set());
   const scanPhase = nodes.map(() => r() * 0.03), stats = { weak: 0, collision: 0, halfDuplex: 0, queue: 0, radioTx: 0, events: 0 };
@@ -336,13 +379,13 @@ export function simulate(input, kind = 'lora', customScene = null, diagnose = fa
     }
     return minHops;
   }
-  const segments = kind === 'ble' ? bleSegments(c.payload) : [{ airtime: loraAirtime(c) }];
+  const segments = kind === 'ble' ? bleSegments(c.payload) : [{ airtime: slotBudget ? slotBudget.airtimeMs / 1000 : loraAirtime(c) }];
   const period = 1 / c.hz, until = c.duration === 1 ? 1 : c.duration + c.deadline;
   const tdma = kind === 'lora' && c.mac === 'tdma';
   if (propagation.dynamic) for (let frame = 1; frame * ENVIRONMENT_STEP <= until; frame++) heap.push({ t: frame * ENVIRONMENT_STEP, type: 0.5 });
   for (let source = 0; source < c.boats; source++) {
     const channel = source % c.channels, slot = Math.floor(source / c.channels), slots = Math.ceil(c.boats / c.channels);
-    const slotPhase = slot * period / slots;
+    const slotPhase = slot * period / (slots * (slotBudget?.copies ?? 1));
     const defaultPhase = tdma ? slotPhase : r() * period;
     let phase = defaultPhase;
     if (c.reportTiming === 'synchronized') phase = 0;
@@ -372,27 +415,32 @@ export function simulate(input, kind = 'lora', customScene = null, diagnose = fa
     if (kind === 'ble') return 0;
     return Math.abs(ch1 - ch2) * c.channelSpacing * 1000 < c.bw ? 1 : adjacentLeakage;
   }
+  const txLinear = (tx, rx) => linear(tx.node, rx) * tx.scale;
   function startTx(e) {
     if (e.t > until) return;
     if (e.node === e.m.source && e.m.transmittedAt === null) {
       e.m.transmittedAt = e.t;
       e.m.reachableAtStart = Number.isFinite(topology()[e.m.source]);
     }
-    const tx = { ...e, end: e.t + e.duration, receivers: [] };
+    const delta = e.delta ?? 0;
+    const tx = { ...e, delta, scale: 10 ** (delta / 10), end: e.t + e.duration, receivers: [] };
     stats.radioTx++; txByNode[e.node]++; airtimeByChannel[e.channel] += e.duration;
+    const blocked = scheduled && e.channel === scheduled.blockedChannel;
+    if (blocked) { stats.collision++; e.m.cause.collision++; }
     const from = kind === 'ble' ? 0 : c.boats;
     for (let rx = from; rx < count; rx++) {
       if (rx === e.node || (kind === 'ble' && rx < c.boats && !nodes[rx].relay)) continue;
-      if (power(e.node, rx) < sens) { if (nodes[rx].collector) { stats.weak++; e.m.cause.weak++; } continue; }
+      if (blocked) continue;
+      if (power(e.node, rx) + delta < sens) { if (nodes[rx].collector) { stats.weak++; e.m.cause.weak++; } continue; }
       if (kind === 'ble') {
         if (radioUntil[rx] > e.t) { stats.halfDuplex++; e.m.cause.halfDuplex++; continue; }
         const a = e.t + scanPhase[rx], b = tx.end + scanPhase[rx];
         if (Math.floor(a / 0.01) !== Math.floor(b / 0.01) || Math.floor(a / 0.01) % 3 !== e.channel || a % 0.01 > 0.01 * c.scan / 100 || b % 0.01 > 0.01 * c.scan / 100) continue;
       }
-      const f = { rx, signal: linear(e.node, rx), interference: 0, failed: null, m: e.m };
+      const f = { rx, signal: txLinear(tx, rx), interference: 0, failed: null, m: e.m };
       for (const other of active) {
         const factor = leakage(e.channel, other.channel);
-        if (factor) f.interference += linear(other.node, rx) * factor;
+        if (factor) f.interference += txLinear(other, rx) * factor;
       }
       if (f.interference > 0 && f.signal / f.interference < threshold) mark(f, 'collision');
       tx.receivers.push(f);
@@ -402,7 +450,7 @@ export function simulate(input, kind = 'lora', customScene = null, diagnose = fa
       for (const f of other.receivers) {
         if (kind === 'ble' && f.rx === e.node) { mark(f, 'halfDuplex'); continue; }
         if (!factor) continue;
-        f.interference += linear(e.node, f.rx) * factor;
+        f.interference += txLinear(tx, f.rx) * factor;
         if (f.interference > 0 && f.signal / f.interference < threshold) mark(f, 'collision');
       }
     }
@@ -413,7 +461,7 @@ export function simulate(input, kind = 'lora', customScene = null, diagnose = fa
     for (const other of active) {
       const factor = leakage(other.channel, tx.channel);
       if (!factor) continue;
-      for (const f of other.receivers) f.interference = Math.max(0, f.interference - linear(tx.node, f.rx) * factor);
+      for (const f of other.receivers) f.interference = Math.max(0, f.interference - txLinear(tx, f.rx) * factor);
     }
     for (const f of tx.receivers) {
       if (f.failed) continue;
@@ -440,13 +488,13 @@ export function simulate(input, kind = 'lora', customScene = null, diagnose = fa
       propagation.advance(e.t);
       // Recheck in-flight packets too: long LoRa packets can cross several wave snapshots.
       for (const tx of active) for (const f of tx.receivers) {
-        f.signal = linear(tx.node, f.rx); f.interference = 0;
+        f.signal = txLinear(tx, f.rx); f.interference = 0;
         for (const other of active) {
           if (other === tx) continue;
           const factor = leakage(tx.channel, other.channel);
-          if (factor) f.interference += linear(other.node, f.rx) * factor;
+          if (factor) f.interference += txLinear(other, f.rx) * factor;
         }
-        if (power(tx.node, f.rx) < sens) mark(f, 'weak');
+        if (power(tx.node, f.rx) + tx.delta < sens) mark(f, 'weak');
         else if (f.interference > 0 && f.signal / f.interference < threshold) mark(f, 'collision');
       }
     }
@@ -455,6 +503,22 @@ export function simulate(input, kind = 'lora', customScene = null, diagnose = fa
       if (kind === 'lora') {
         const duration = segments[0].airtime;
         const slotTime = e.m.slotTime;
+        if (slotBudget) {
+          const { copies, slots, slotMs, fits } = slotBudget;
+          if (!fits) { stats.queue++; e.m.cause.queue++; continue; }
+          const source = e.m.source;
+          const channel = e.m.channel;
+          const slot = Math.floor(source / c.channels);
+          const offset = (slotMs / 1000 - duration) / 2 + (2 * r() - 1) * scheduled.clockErrorMs / 1000;
+          const delta = loraTransmitPower(c, nodes[source], nodes[c.boats], e.m.generated) - c.power;
+          for (let copy = 0; copy < copies; copy++) {
+            const shifted = (slot + copy * channel * Math.ceil(slots / c.channels)) % slots;
+            const t = slotTime + (copy * slots + shifted - slot) * slotMs / 1000 + offset;
+            heap.push({ t, type: 1, node: source, m: e.m, seg: 0, hops: 1, path: [source], duration,
+              channel: (channel + copy) % c.channels, delta });
+          }
+          continue;
+        }
         const start = Math.max(slotTime + Math.abs(noise(r)) * c.jitter / 1000, next[e.m.source]);
         if (start - slotTime > c.queueMs / 1000) { stats.queue++; e.m.cause.queue++; continue; }
         next[e.m.source] = start + duration;
@@ -550,7 +614,7 @@ export function evaluate(input, target = 'both', diagnose = false) {
 
 const unrelatedRadioParameters = {
   lora: new Set(['relays', 'ttl', 'repeats', 'scan', 'bleSensitivity']),
-  ble: new Set(['sf', 'bw', 'cr', 'channels', 'mac', 'jitter', 'channelSpacing', 'adjacent'])
+  ble: new Set(['sf', 'bw', 'cr', 'channels', 'mac', 'jitter', 'channelSpacing', 'adjacent', 'loraSchedule'])
 };
 export function radioUsesParameter(kind, key) {
   return !unrelatedRadioParameters[kind]?.has(key);

@@ -1,0 +1,335 @@
+{
+  "id": "lora-100-stable-2m-v1",
+  "label": "LoRa 100척 · 파고 2m 검증",
+  "savedAt": "2026-11-21T04:28:22.344Z",
+  "modelVersion": "0.9.3",
+  "target": "lora",
+  "config": {
+    "boats": 100,
+    "spacing": 70,
+    "layout": "ilcaStart",
+    "legLength": 1100,
+    "leewardOffset": 93,
+    "collectors": 1,
+    "speed": 5,
+    "waveHeight": 0,
+    "wavePeriod": 3,
+    "hz": 1,
+    "reportTiming": "synchronized",
+    "payload": 24,
+    "duration": 1,
+    "deadline": 1,
+    "seed": 310019,
+    "power": 20,
+    "boatHeight": 0.8,
+    "boatHeightSpread": 0.2,
+    "receiverHeight": 6,
+    "fade": 3,
+    "loss": 3,
+    "antennaShadow": 4,
+    "shadowSide": "stern",
+    "sf": 7,
+    "bw": 125,
+    "cr": 5,
+    "channels": 8,
+    "mac": "tdma",
+    "jitter": 0.3,
+    "channelSpacing": 0.25,
+    "adjacent": 45,
+    "relays": 15,
+    "ttl": 3,
+    "repeats": 1,
+    "scan": 100,
+    "bleSensitivity": -95,
+    "capture": 6,
+    "queueMs": 300,
+    "maxEvents": 600000,
+    "loraSchedule": {
+      "copies": 1,
+      "targetRssi": -86,
+      "minPower": -9,
+      "clockErrorMs": 1,
+      "overheadBytes": 6,
+      "sensitivityMarginDb": 3,
+      "receiver": "sx1302-125",
+      "explicitHeader": true
+    }
+  },
+  "rank": {
+    "feasible": true,
+    "fleetComplete": 1,
+    "fleetFloor": 1,
+    "missing": 0,
+    "gap": 0.9984486859148308,
+    "pdr": 1,
+    "latency95": 0.9214122202084555
+  },
+  "iteration": 11133,
+  "validation": {
+    "kind": "lora-reliability-v1",
+    "stopped": false,
+    "profile": {
+      "waveHeights": [
+        0,
+        1,
+        2
+      ],
+      "timings": [
+        "synchronized"
+      ],
+      "layouts": [
+        "ilcaStart",
+        "ilcaBeat",
+        "ilcaMark",
+        "ilcaDownwind",
+        "ilcaLeeward"
+      ],
+      "power": 20,
+      "adjacent": 45,
+      "screeningSeeds": [
+        410009,
+        514738
+      ],
+      "auditSeeds": [
+        38254306,
+        608545825,
+        2497088340,
+        2654845778,
+        3144544286,
+        3516475826
+      ],
+      "crossCheckSeeds": [
+        310019,
+        330017,
+        350003,
+        370003,
+        390007,
+        410009
+      ]
+    },
+    "screen": {
+      "pass": 241,
+      "total": 241,
+      "checked": 241,
+      "minReceived": 100,
+      "maxP95Ms": 921.4122202084554,
+      "firstFailure": null,
+      "failures": {
+        "unsent": 0,
+        "range": 0,
+        "interference": 0,
+        "late": 0
+      }
+    },
+    "heldOut": {
+      "pass": 2400,
+      "total": 2400,
+      "checked": 2400,
+      "minReceived": 100,
+      "maxP95Ms": 921.3643550705317,
+      "firstFailure": null,
+      "failures": {
+        "unsent": 0,
+        "range": 0,
+        "interference": 0,
+        "late": 0
+      }
+    },
+    "crossCheck": {
+      "pass": 480,
+      "total": 480,
+      "checked": 480,
+      "minReceived": 100,
+      "maxP95Ms": 921.3468747334709,
+      "firstFailure": null,
+      "failures": {
+        "unsent": 0,
+        "range": 0,
+        "interference": 0,
+        "late": 0
+      }
+    },
+    "rough": {
+      "pass": 114,
+      "total": 320,
+      "checked": 320,
+      "minReceived": 89,
+      "maxP95Ms": 921.4267700496284,
+      "firstFailure": {
+        "layout": "ilcaStart",
+        "waveHeight": 3,
+        "wavePeriod": 3,
+        "duration": 8,
+        "seed": 38254306,
+        "reportTiming": "synchronized",
+        "second": 1,
+        "sent": 100,
+        "received": 99,
+        "boats": 100,
+        "settings": {
+          "boats": 100,
+          "spacing": 70,
+          "layout": "ilcaLeeward",
+          "legLength": 1100,
+          "leewardOffset": 93,
+          "collectors": 1,
+          "speed": 5,
+          "waveHeight": 3,
+          "wavePeriod": 6,
+          "hz": 1,
+          "reportTiming": "synchronized",
+          "payload": 24,
+          "duration": 1,
+          "deadline": 1,
+          "seed": 410009,
+          "power": 20,
+          "boatHeight": 0.8,
+          "boatHeightSpread": 0.2,
+          "receiverHeight": 6,
+          "fade": 3,
+          "loss": 3,
+          "antennaShadow": 4,
+          "shadowSide": "stern",
+          "sf": 7,
+          "bw": 125,
+          "cr": 5,
+          "channels": 8,
+          "mac": "tdma",
+          "jitter": 0.3,
+          "channelSpacing": 0.25,
+          "adjacent": 45,
+          "relays": 15,
+          "ttl": 3,
+          "repeats": 1,
+          "scan": 100,
+          "bleSensitivity": -95,
+          "capture": 6,
+          "queueMs": 300,
+          "maxEvents": 600000,
+          "loraSchedule": {
+            "copies": 1,
+            "targetRssi": -86,
+            "minPower": -9,
+            "clockErrorMs": 1,
+            "overheadBytes": 6,
+            "sensitivityMarginDb": 3,
+            "receiver": "sx1302-125",
+            "explicitHeader": true
+          }
+        },
+        "counts": {
+          "unsent": 0,
+          "overtime": 0,
+          "collision": 3,
+          "weak": 0,
+          "unplanned": 0,
+          "other": 0
+        },
+        "example": {
+          "boat": 43,
+          "second": 1,
+          "cause": "collision",
+          "requestedAt": 1,
+          "transmittedAt": 1.3869143046199262,
+          "endsAt": null
+        }
+      },
+      "failures": {
+        "unsent": 0,
+        "range": 170,
+        "interference": 282,
+        "late": 0
+      }
+    },
+    "interference": [
+      {
+        "channel": 1,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 87
+      },
+      {
+        "channel": 2,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 87
+      },
+      {
+        "channel": 3,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 87
+      },
+      {
+        "channel": 4,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 87
+      },
+      {
+        "channel": 5,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 88
+      },
+      {
+        "channel": 6,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 88
+      },
+      {
+        "channel": 7,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 88
+      },
+      {
+        "channel": 8,
+        "pass": 0,
+        "total": 160,
+        "minReceived": 88
+      }
+    ],
+    "slotMs": 76.92307692307692,
+    "airtimeMs": 71.936,
+    "guardMs": 2,
+    "budget": {
+      "copies": 1,
+      "payloadBytes": 30,
+      "airtimeMs": 71.936,
+      "slots": 13,
+      "slotMs": 76.92307692307692,
+      "guardMs": 2,
+      "fits": true
+    }
+  },
+  "comparison": {
+    "before": {
+      "second": 0,
+      "sent": 100,
+      "received": 95,
+      "failures": {
+        "unsent": 0,
+        "range": 0,
+        "interference": 5,
+        "congestion": 0,
+        "mesh": 0,
+        "late": 0
+      }
+    },
+    "after": {
+      "second": 0,
+      "sent": 100,
+      "received": 100,
+      "failures": {
+        "unsent": 0,
+        "range": 0,
+        "interference": 0,
+        "congestion": 0,
+        "mesh": 0,
+        "late": 0
+      }
+    }
+  }
+}

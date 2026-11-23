@@ -1,0 +1,243 @@
+{
+  "modelVersion": "0.9.3",
+  "maxWave": 3,
+  "verified": false,
+  "result": {
+    "reliability": true,
+    "total": 72,
+    "eligible": 60,
+    "checked": 60,
+    "shortlisted": 0,
+    "rechecked": 0,
+    "trials": 8124,
+    "passed": 0,
+    "excluded": 0,
+    "phase": "complete",
+    "screenCases": 241,
+    "holdoutCases": 2400,
+    "profile": {
+      "waveHeights": [
+        0,
+        1.5,
+        3
+      ],
+      "timings": [
+        "synchronized"
+      ],
+      "layouts": [
+        "ilcaStart",
+        "ilcaBeat",
+        "ilcaMark",
+        "ilcaDownwind",
+        "ilcaLeeward"
+      ],
+      "power": 20,
+      "adjacent": 45,
+      "screeningSeeds": [
+        410009,
+        514738
+      ],
+      "auditSeeds": [
+        38254306,
+        608545825,
+        2497088340,
+        2654845778,
+        3144544286,
+        3516475826
+      ],
+      "crossCheckSeeds": [
+        310019,
+        330017,
+        350003,
+        370003,
+        390007,
+        410009
+      ]
+    },
+    "firstFailure": {
+      "layout": "ilcaStart",
+      "waveHeight": 3,
+      "wavePeriod": 3,
+      "duration": 4,
+      "seed": 410009,
+      "reportTiming": "synchronized",
+      "second": 0,
+      "sent": 100,
+      "received": 99,
+      "boats": 100,
+      "settings": {
+        "boats": 100,
+        "spacing": 70,
+        "layout": "ilcaLeeward",
+        "legLength": 1100,
+        "leewardOffset": 93,
+        "collectors": 1,
+        "speed": 5,
+        "waveHeight": 3,
+        "wavePeriod": 6,
+        "hz": 1,
+        "reportTiming": "synchronized",
+        "payload": 24,
+        "duration": 1,
+        "deadline": 1,
+        "seed": 410009,
+        "power": 20,
+        "boatHeight": 0.8,
+        "boatHeightSpread": 0.2,
+        "receiverHeight": 3,
+        "fade": 3,
+        "loss": 3,
+        "antennaShadow": 4,
+        "shadowSide": "stern",
+        "sf": 7,
+        "bw": 125,
+        "cr": 5,
+        "channels": 8,
+        "mac": "tdma",
+        "jitter": 0.3,
+        "channelSpacing": 0.25,
+        "adjacent": 45,
+        "relays": 15,
+        "ttl": 3,
+        "repeats": 1,
+        "scan": 100,
+        "bleSensitivity": -95,
+        "capture": 6,
+        "queueMs": 300,
+        "maxEvents": 600000,
+        "loraSchedule": {
+          "copies": 1,
+          "targetRssi": -82,
+          "minPower": -9,
+          "clockErrorMs": 1,
+          "overheadBytes": 6,
+          "sensitivityMarginDb": 3,
+          "receiver": "sx1302-125",
+          "explicitHeader": true
+        }
+      },
+      "counts": {
+        "unsent": 0,
+        "overtime": 0,
+        "collision": 3,
+        "weak": 0,
+        "unplanned": 0,
+        "other": 0
+      },
+      "example": {
+        "boat": 96,
+        "second": 0,
+        "cause": "collision",
+        "requestedAt": 0,
+        "transmittedAt": 0.847768107602608,
+        "endsAt": null
+      }
+    },
+    "result": null,
+    "closest": {
+      "pass": 175,
+      "total": 241,
+      "checked": 177,
+      "minReceived": 98,
+      "maxP95Ms": 304.2080141979664,
+      "firstFailure": {
+        "layout": "ilcaStart",
+        "waveHeight": 3,
+        "wavePeriod": 6,
+        "duration": 4,
+        "seed": 514738,
+        "reportTiming": "synchronized",
+        "second": 0,
+        "sent": 100,
+        "received": 98,
+        "boats": 100,
+        "settings": {
+          "boats": 100,
+          "spacing": 70,
+          "layout": "ilcaLeeward",
+          "legLength": 1100,
+          "leewardOffset": 93,
+          "collectors": 1,
+          "speed": 5,
+          "waveHeight": 3,
+          "wavePeriod": 6,
+          "hz": 1,
+          "reportTiming": "synchronized",
+          "payload": 24,
+          "duration": 1,
+          "deadline": 1,
+          "seed": 410009,
+          "power": 20,
+          "boatHeight": 0.8,
+          "boatHeightSpread": 0.2,
+          "receiverHeight": 6,
+          "fade": 3,
+          "loss": 3,
+          "antennaShadow": 4,
+          "shadowSide": "stern",
+          "sf": 7,
+          "bw": 500,
+          "cr": 5,
+          "channels": 8,
+          "mac": "tdma",
+          "jitter": 0.3,
+          "channelSpacing": 1,
+          "adjacent": 45,
+          "relays": 15,
+          "ttl": 3,
+          "repeats": 1,
+          "scan": 100,
+          "bleSensitivity": -95,
+          "capture": 6,
+          "queueMs": 300,
+          "maxEvents": 600000,
+          "loraSchedule": {
+            "copies": 3,
+            "targetRssi": -82,
+            "minPower": -9,
+            "clockErrorMs": 1,
+            "overheadBytes": 6,
+            "sensitivityMarginDb": 3
+          }
+        },
+        "counts": {
+          "unsent": 0,
+          "overtime": 0,
+          "collision": 0,
+          "weak": 3,
+          "unplanned": 0,
+          "other": 0
+        },
+        "example": {
+          "boat": 53,
+          "second": 0,
+          "cause": "weak",
+          "requestedAt": 0,
+          "transmittedAt": 0.1576400443679827,
+          "endsAt": null
+        }
+      },
+      "failures": {
+        "unsent": 0,
+        "range": 3,
+        "interference": 0,
+        "late": 0
+      }
+    }
+  },
+  "comparison": {
+    "before": {
+      "second": 0,
+      "sent": 100,
+      "received": 95,
+      "failures": {
+        "unsent": 0,
+        "range": 0,
+        "interference": 5,
+        "congestion": 0,
+        "mesh": 0,
+        "late": 0
+      }
+    }
+  }
+}

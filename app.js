@@ -1,5 +1,6 @@
-import { DEFAULTS, SPACE, Explorer, MODEL_VERSION, rankResult, normalize, normalizeSearchLimits, parameterValues, isSliderParameter, makeScene, nodeState, createPropagation, antennaLoss } from './engine.js';
+import { DEFAULTS, SPACE, Explorer, MODEL_VERSION, rankResult, normalize, normalizeSearchLimits, parameterValues, isSliderParameter, makeScene, nodeState, createPropagation, antennaLoss, loraTransmitPower } from './engine.js';
 import { ILCA_LAYOUTS, routeLength } from './ilca-course.js';
+import { setupLinkComparison } from './link-comparison-ui.js';
 const $ = id => document.getElementById(id);
 const desktopInvoke = window.__TAURI__?.core?.invoke;
 const labels = {ilcaStart:'ILCA · 스타트 밀집',ilcaBeat:'ILCA · 첫 업윈드',ilcaMark:'ILCA · 풍상 마크 회항',ilcaDownwind:'ILCA · 풍하 레그',ilcaLeeward:'ILCA · 풍하 게이트 회항',spread:'균일 격자',start:'압축 격자',split:'분리 격자',leader:'선두 독주',chain:'일렬 연결',tdma:'TDMA · 시각 동기',aloha:'ALOHA · 비동기',bow:'선수',stern:'선미',port:'좌현',starboard:'우현',default:'기본 분산',grouped:'4그룹 동시',synchronized:'전부 동시'};
@@ -26,6 +27,11 @@ const fields = [
 const configurableKeys = new Set(fields.map(([key])=>key));
 const defaultKeys = ['sf','bw','channels','relays','ttl','repeats'];
 let saved = {}; try { saved = JSON.parse(localStorage.getItem('sailing-radio-lab-v1') || '{}'); } catch {}
+let bleRcOnly = saved.bleRcOnly ?? true;
+let bleAreaSettings = saved.bleAreaSettings;
+const bleDesignKey='sailing-radio-lab-ble-design-v1';
+let lastBleDesign=null;
+try{lastBleDesign=JSON.parse(localStorage.getItem(bleDesignKey)||'null');}catch{}
 const snapshotKey='sailing-radio-lab-best-v1';
 let bestSnapshots=[];
 let snapshotChoices=[];
@@ -41,6 +47,8 @@ if(saved.base && saved.base.boatHeightSpread===undefined){
 }
 let base = normalize({...saved.base,duration:1,deadline:1}), keys = new Set((saved.keys || defaultKeys).filter(k=>configurableKeys.has(k))), target = saved.target || 'both';
 let searchLimits = normalizeSearchLimits(saved.searchLimits);
+const radioValidationOptions = { lora: saved.radioValidationOptions?.lora??saved.loraValidationOptions, ble: saved.radioValidationOptions?.ble };
+let validationTarget = 'lora';
 let explorer, current = null, replay = null, records = [], running = false, busy = false, timer = null, generation = 0;
 let kind = 'ble', selected = 0, view = 'current', evaluationMs = 0, needBaseline = false, validating = false;
 let sceneTime = 0, sceneTimer = null, sceneStart = 0, lastStart = null, actualCadence = null, cadences = [], displayedPropagation = null;
@@ -238,7 +246,7 @@ function resolveStrategy(strategy, version) {
  if (strategy==='hybrid' && !['0.7.0','0.8.0','0.8.1','0.9.0','0.9.2',MODEL_VERSION].includes(version)) return 'random';
  return ['hybrid','sequential','local','random'].includes(strategy)?strategy:'random';
 }
-function persist(){ try{localStorage.setItem('sailing-radio-lab-v1',JSON.stringify({modelVersion:MODEL_VERSION,base,keys:[...keys],searchLimits,target,strategy:$('strategy').value}));}catch{} }
+function persist(){ try{localStorage.setItem('sailing-radio-lab-v1',JSON.stringify({modelVersion:MODEL_VERSION,base,keys:[...keys],searchLimits,target,strategy:$('strategy').value,radioValidationOptions,bleRcOnly,bleAreaSettings}));}catch{} }
 function showError(message){$('error').hidden=false;$('error').textContent=message;}
 function stop(){running=false;clearTimeout(timer);timer=null;updateButtons();}
 function completedLabel(){
@@ -248,6 +256,8 @@ function completedLabel(){
 function updateButtons(){
  if(fastSession)return;
  $('fast-run').disabled=validating;
+ $('open-lora-validation').disabled=$('open-ble-validation').disabled=validating;
+ $('run-ble-design').disabled=validating;
  $('run').textContent=running?'탐색 정지':'탐색';
  $('run').disabled=!current || validating;
  $('validate').disabled=busy || running || !displayResult();
@@ -352,7 +362,56 @@ $('open-fast-report').onclick=openFastReport;
 $('fast-report-radio').onchange=()=>{fastReportPage=0;renderFastReport();};
 $('fast-report-prev').onclick=()=>{fastReportPage--;renderFastReport();};
 $('fast-report-next').onclick=()=>{fastReportPage++;renderFastReport();};
-function finishFast(session,error){
+function radioSettingsLabel(scope,config){
+ return scope==='lora'
+  ? `${config.channels}채널 / SF${config.sf} / ${config.bw}kHz${config.loraSchedule?` / ${config.loraSchedule.copies}회 송신`:''}`
+  : `중계 ${config.relays}% / TTL ${config.ttl} / 반복 ${config.repeats}회 / 스캔 ${config.scan}%`;
+}
+function showRadioValidationResult(session,error,reason){
+ const progress=session.validation;
+ const stopped=reason==='stopped';
+ if(!progress)return;
+ const scope=session.target;
+ $('radio-result-title').textContent=progress.reliability?'LoRa 전원 수신 검증 결과':`${targetLabel(scope)} 조합 검증 결과`;
+ const outcome=error ? '검증 중 오류' : stopped ? '검증 중단' : progress.passed ? '검증 완료' : progress.excluded ? '검증 통과 미확인' : '통과 설정 없음';
+ const winner=session.winner;
+ $('radio-result-outcome').textContent=winner?`${outcome} · ${radioSettingsLabel(scope,winner)}`:outcome;
+ const waves=progress.profile.waveHeights.map(wave=>fmt(wave,3)).join(' / ');
+ const timings=progress.profile.timings.map(timing=>labels[timing]).join(' · ');
+ const common=progress.checked
+  ? `공통 시나리오 ${fmt(progress.screenCases)}개 전원 수신 · ${fmt(progress.shortlisted)} / ${fmt(progress.checked)}조합`
+  : progress.eligible?'공통 시나리오 평가 미완료':'공통 시나리오 검증 대상 없음';
+ const heldOut=progress.rechecked
+  ? `별도 시드 ${fmt(progress.holdoutCases)}개 전원 수신 · ${fmt(progress.passed)} / ${fmt(progress.rechecked)}조합`
+  : progress.shortlisted?'별도 시드 검증 미완료':'별도 시드 검증 대상 없음';
+ const verified=progress.result;
+ const stress=verified?.interference;
+ const verifiedLines=verified&&[
+  `${verified.config.boats}척 · 1Hz · RC 1대 · 안테나 ${fmt(verified.config.receiverHeight,1)}m`,
+  `공통 ${fmt(verified.screen.pass)}/${fmt(verified.screen.total)}초 · 별도 ${fmt(verified.heldOut.pass)}/${fmt(verified.heldOut.total)}초 전원 수신`,
+  `패킷 ${fmt(verified.budget.airtimeMs,2)}ms · 슬롯 ${fmt(verified.budget.slotMs,2)}ms · 클록 오차 예산 ${fmt(verified.budget.guardMs,2)}ms`,
+  verified.rough?.total&&`파고 3m 추가 시험 ${fmt(verified.rough.pass)}/${fmt(verified.rough.total)}초 전원 수신`,
+  stress?.length&&`채널 1개 차단 ${fmt(stress.reduce((sum,r)=>sum+r.pass,0))}/${fmt(stress.reduce((sum,r)=>sum+r.total,0))}초 전원 수신`,
+ ];
+ $('radio-result-summary').textContent=(verifiedLines??[
+  `파고 ${waves}m · ${timings}`,
+  scope==='lora'?`슬롯 조건 통과 ${fmt(progress.eligible)} / ${fmt(progress.total)}조합`:`중계·스캔 후보 ${fmt(progress.total)}조합`,
+  common,
+  heldOut,
+  `실행 ${fmt(progress.trials)}회 · 새 스냅샷 ${fmt(session.saved)}개${progress.excluded ? ` · 계산 한도 제외 ${fmt(progress.excluded)}회` : ''}`,
+  error,
+ ]).filter(Boolean).join('\n');
+ const failure=verified?verified.rough?.firstFailure:progress.firstFailure;
+ const causes=!progress.reliability&&failure?.counts&&Object.entries(failure.counts).filter(([,count])=>count).map(([cause,count])=>`${fastCauseLabels[cause]} ${fmt(count)}척`).join(' · ');
+ $('radio-result-failure').hidden=!failure;
+ $('radio-result-failure').textContent=failure
+  ? `탈락 예시 · ${radioSettingsLabel(scope,failure.settings)}\n${labels[failure.layout]} · 파고 ${fmt(failure.waveHeight,3)}m · ${labels[failure.reportTiming]}\n${failure.capped?'계산 한도 초과':`${fmt(failure.received)} / ${fmt(failure.boats)}척 수신${causes ? ` · ${causes}` : ''}`}`
+  : '';
+ $('radio-result-snapshots').hidden=!winner||Boolean(error);
+ $('open-radio-result').hidden=false;
+ $('radio-validation-result').showModal();
+}
+function finishFast(session,error,reason){
  session.worker.terminate();
  fastSession=null;
  delete consoleView.dataset.fast;
@@ -366,6 +425,25 @@ function finishFast(session,error){
  if(error)showError(error);
  render();
  updateButtons();
+ if(session.autoDesign){
+  const design=session.design;
+  if(design){
+   lastBleDesign={...design,reason,error};
+   if(reason==='complete'&&!error){
+    try{localStorage.setItem(bleDesignKey,JSON.stringify(lastBleDesign));}catch(storageError){lastBleDesign.error=storageError.message;}
+   }
+   const found=design.area?design.normalMinimum:design.result;
+   $('last-fast-status').textContent=`BLE 자동 설계 · 1초 시험 ${fmt(design.trials)}회 · ${found?'정상 통과 배치 발견':'통과 설정 없음'}`;
+   $('open-ble-design').hidden=false;
+   openBleDesign();
+  }
+  return;
+ }
+ if(session.combinationValidation){
+  $('last-fast-status').textContent=`${targetLabel(session.target)} 조합 검증 · 1초 시험 ${fmt(session.iteration)}회 · 통과 설정 ${fmt(session.passed)}개`;
+  showRadioValidationResult(session,error,reason);
+  return;
+ }
  if(!error || session.iteration){
   const {reports,iteration,passed,excluded,saved,target}=session;
   lastFastReport={reports,iteration,passed,excluded,saved,target};
@@ -378,16 +456,20 @@ function finishFast(session,error){
   openFastReport();
  }
 }
-$('fast-run').onclick=()=>{
- if(fastSession){stopFast(fastSession);return;}
+function startFast(validationRequest=null){
+ if(fastSession)return;
  stop();
  stopScene();
  const mode=$('search-mode').value;
- const config=mode==='repeat'?base:explorer.best?.config??base;
+ const autoDesign=Boolean(validationRequest?.design);
+ const combinationValidation=Boolean(validationRequest)&&!autoDesign;
+ const scope=validationRequest?.target??target;
+ const config=validationRequest?.area?{...base,receiverHeight:validationRequest.area.height}
+  :validationRequest||mode==='repeat'?base:explorer.best?.config??base;
  const fastWorker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
- const radios=target==='both'?['lora','ble']:[target];
+ const radios=scope==='both'?['lora','ble']:[scope];
  const reports=Object.fromEntries(radios.map(radio=>[radio,{rows:[],counts:{},nearest:null}]));
- const session={worker:fastWorker,target,iteration:0,passed:0,saved:0,excluded:0,reports};
+ const session={worker:fastWorker,target:scope,combinationValidation,autoDesign,iteration:0,passed:0,saved:0,excluded:0,reports};
  lastFastReport=null;
  $('open-fast-report').hidden=true;
  $('last-fast-status').hidden=true;
@@ -396,18 +478,38 @@ $('fast-run').onclick=()=>{
  consoleView.dataset.fast='true';
  workspace.hidden=true;
  $('fast-panel').hidden=false;
- $('fast-target').textContent=`${targetLabel(target)} · 1초 전원 수신`;
+ $('fast-title').textContent=autoDesign?'BLE 자동 설계':combinationValidation?`${targetLabel(scope)} 조합 검증`:'고속 탐색';
+ const area=validationRequest?.area;
+ $('fast-target').textContent=autoDesign?`${config.boats}척 · 1초 전원 수신${area?` · ${fmt(area.length)} × ${fmt(area.width)}m`:validationRequest.rcOnly?' · RC 수집기 1개':''}`:`${targetLabel(scope)} · 1초 전원 수신`;
+ $('fast-success-label').textContent=validationRequest?'통과 구성':'성공 횟수';
+ $('fast-counts').dataset.design=String(autoDesign);
+ $('fast-snapshot-count').hidden=autoDesign;
+ $('fast-phase').hidden=!validationRequest;
+ $('fast-phase').textContent=validationRequest?'후보 조합 준비 중':'';
  for(const id of ['iteration','fast-iterations','fast-successes','fast-saved'])$(id).textContent='0';
  $('run').disabled=true;
  $('pace').disabled=true;
- $('fast-run').textContent='고속 탐색 정지';
- $('run-state').textContent='고속 탐색 중';
+ $('fast-run').textContent=validationRequest?'검증 정지':'고속 탐색 정지';
+ $('run-state').textContent=autoDesign?'BLE 설계 중':combinationValidation?`${targetLabel(scope)} 검증 중`:'고속 탐색 중';
  $('run-state').dataset.active='true';
  fastWorker.onmessage=({data})=>{
   if(fastSession!==session)return;
   session.iteration=data.iteration;
   session.passed=data.passed;
   session.excluded=data.excluded;
+  if(data.design){
+   const design=session.design=data.design;
+   const phase={screen:'배치·PHY 비교',holdout:'별도 시드 검증',outage:'중계 한 대씩 장애 시험',interference:'채널 차단 시험',audit:'새 시드 재검증',complete:'설계 비교 완료'}[design.phase];
+   $('fast-phase').textContent=`${phase} · 검토한 구성 ${fmt(design.checked)} / ${fmt(design.eligible)}`;
+  }
+  if(data.validation){
+   const progress=session.validation=data.validation;
+   if(data.snapshots.length===1)session.winner=data.snapshots[0].config;
+   const filtered=scope==='lora'?` · 슬롯 선별 ${fmt(progress.eligible)} / ${fmt(progress.total)}`:'';
+   $('fast-phase').textContent=progress.phase==='stress'?'파고·채널 장애 추가 검증':progress.phase==='screen'
+    ? `공통 시나리오 ${fmt(progress.checked)} / ${fmt(progress.eligible)}조합${filtered}`
+    : `별도 시드 검증 ${fmt(progress.rechecked)} / ${fmt(progress.shortlisted)}조합`;
+  }
   for(const [radio,report] of Object.entries(data.reports)){
    const collected=session.reports[radio];
    collected.rows.push(...report.rows);
@@ -429,13 +531,198 @@ $('fast-run').onclick=()=>{
   $('fast-saved').textContent=fmt(session.saved);
   if(data.type==='fast-done'){
    const error=['complete','stopped'].includes(data.reason)?null:`고속 탐색 오류 · ${data.reason}`;
-   finishFast(session,session.error??error);
+   finishFast(session,session.error??error,data.reason);
   }
  };
  fastWorker.onerror=event=>{
   if(fastSession===session)finishFast(session,`고속 탐색 오류 · ${event.message}`);
  };
- fastWorker.postMessage({type:'fast-start',config,target,keys:[...keys],mode,strategy:$('strategy').value,limits:searchLimits});
+ const message=autoDesign?{type:'ble-design-start',config,rcOnly:validationRequest.rcOnly,area}:combinationValidation
+  ? {type:'radio-validation-start',config,target:scope,limits:searchLimits,options:validationRequest.options}
+  : {type:'fast-start',config,target,keys:[...keys],mode,strategy:$('strategy').value,limits:searchLimits};
+ fastWorker.postMessage(message);
+}
+$('fast-run').onclick=()=>{if(fastSession)stopFast(fastSession);else startFast();};
+$('ble-rc-only').checked=bleRcOnly;
+$('ble-rc-only').onchange=()=>{bleRcOnly=$('ble-rc-only').checked;persist();};
+$('run-ble-design').onclick=()=>{
+ if(!bleRcOnly){startFast({target:'ble',design:true,rcOnly:false});return;}
+ $('ble-area-length').value=bleAreaSettings?.length??base.legLength+120;
+ $('ble-area-width').value=bleAreaSettings?.width??Math.round(Math.max(base.boats*6.36,base.spacing*12));
+ $('ble-area-height').value=bleAreaSettings?.height??base.receiverHeight;
+ $('ble-area-profile').textContent=`RC 수집기 1개 · ${base.boats}척 · 1Hz · ${base.payload}B · 최대 파고 ${fmt(Math.max(2,base.waveHeight),2)}m`;
+ $('ble-area-settings').showModal();
+};
+$('ble-area-form').onsubmit=event=>{
+ event.preventDefault();
+ const area={length:$('ble-area-length').valueAsNumber,width:$('ble-area-width').valueAsNumber,height:$('ble-area-height').valueAsNumber};
+ bleAreaSettings=area;
+ persist();
+ $('ble-area-settings').close();
+ startFast({target:'ble',design:true,rcOnly:true,area});
+};
+$('open-ble-design').hidden=!lastBleDesign;
+$('open-ble-design').onclick=openBleDesign;
+$('export-ble-design').onclick=()=>saveJson(`ble-design-${Date.now()}.json`,lastBleDesign);
+function openBleDesign(){
+ if(!lastBleDesign)return;
+ if(lastBleDesign.area){openBleAreaDesign(lastBleDesign);return;}
+ $('ble-design-title').textContent='BLE 자동 설계';
+ const {result,profile,checked,eligible,trials,closest,compact,error,reason,rcOnly}=lastBleDesign;
+ const audit=result?.audit;
+ const lostInAudit=audit&&(audit.clean.passed<audit.clean.total||audit.interference.some(stats=>stats.passed<stats.total));
+ const lostInScreening=result?.interference.some(stats=>stats.passed<stats.total);
+ const verdict=reason==='stopped'?'중단 전 통과 구성':lostInAudit||lostInScreening?'일부 시험 탈락':'전원 수신 통과';
+ $('ble-design-outcome').textContent=result
+  ? `${verdict} · 수집기 ${result.plan.sinks.length}곳 · 지정 중계 ${result.plan.relays.length}곳`
+  : reason==='stopped'?'자동 설계 중단':error?'자동 설계 오류':`${rcOnly?'RC 1개 · ':''}전원 수신 통과 구성 없음`;
+ const lines=[`${profile.boats}척 · 1Hz · ${profile.payload}B · ${profile.speed}kn · 파고 ${profile.waveHeights.join(' / ')}m`];
+ if(result){
+  const {plan,budget,common,independent,interference,nominalRangeM}=result;
+  const slots=budget.sourceSlots?.map(({phy,widthMs})=>`${phy} ${fmt(widthMs,2)}ms`).join(' + ')??`LE ${plan.phy}`;
+  lines.push(`경기정 슬롯 ${slots} · 고정 안테나 ${plan.height}m${plan.relayPower?` · 중계 ${plan.relayPower}dBm`:''}`);
+  if(nominalRangeM)lines.push(`잔잔한 수면 계산 거리 ${fmt(nominalRangeM[0])}–${fmt(nominalRangeM.at(-1))}m`);
+  lines.push(`예약 ${fmt(budget.totalMs,2)}ms · 기본 시험 최종 도착 최대 ${fmt(Math.max(common.maxLatestMs,independent.maxLatestMs,audit?.clean.maxLatestMs??0),1)}ms`);
+  lines.push(`전원 수신 · 공통 ${common.passed}/${common.total} · 별도 시드 ${independent.passed}/${independent.total}`);
+  if(interference.length)lines.push(`채널 1개 차단 · ${designPasses(interference)}회 전원 수신`);
+  if(audit)lines.push(`새 시드 · 기본 ${audit.clean.passed}/${audit.clean.total} · 채널 차단 ${designPasses(audit.interference)}`);
+  const failure=(audit?.interference??interference).find(stats=>stats.firstFailure)?.firstFailure;
+  if(failure)lines.push(`채널 차단 실패 예 · 중계 보관 ${failure.stranded}척 · 첫 수신 없음 ${failure.uncovered}척`);
+  if(compact)lines.push(`중계 ${compact.plan.relays.length}곳 구성 · 기본 ${compact.common.passed+compact.independent.passed}/${compact.common.total+compact.independent.total} · 채널 차단 ${designPasses(compact.interference)}`);
+ }else{
+  lines.push(`검토한 구성 ${fmt(checked)}/${fmt(eligible)}개 · 1초 시험 ${fmt(trials)}회`);
+  if(closest){
+   const stats=closest.independent??closest.common;
+   lines.push(`${closest.independent?'별도 시드':'공통 시험'} ${stats.passed}/${stats.total}회 전원 수신 · 최소 ${stats.minReceived}척 수신`);
+   const failure=stats.firstFailure;
+   if(failure)lines.push(`${labels[failure.layout]} · 파고 ${fmt(failure.waveHeight,2)}m · 중계 보관 ${failure.stranded}척 · 첫 수신 없음 ${failure.uncovered}척`);
+  }
+ }
+ if(error)lines.push(error);
+ $('ble-design-summary').textContent=lines.join('\n');
+ $('ble-design-map').hidden=!result;
+ $('ble-design-result').showModal();
+ if(result)drawBleDesign(result);
+}
+function openBleAreaDesign(design){
+ const {area,profile,normalMinimum,resilientMinimum,result,closest,timeCapacity,checked,eligible,reason,error}=design;
+ const candidate=result??normalMinimum??closest;
+ const count=option=>option.plan.relays.length;
+ const verified=Boolean(normalMinimum);
+ const size=normalMinimum?`${count(normalMinimum)}대`:'통과 배치 없음';
+ const faultSize=resilientMinimum?(count(resilientMinimum)?`${count(resilientMinimum)}대`:'중계 불필요'):'통과 배치 없음';
+ const status=reason==='stopped'?'계산 중단':error?'설계 오류':verified?`정상 최소 ${size}`:'정상 통과 배치 없음';
+ $('ble-design-title').textContent='수역 기준 BLE 중계기 계산';
+ $('ble-design-outcome').textContent=`${status} · 중계 1대 장애 ${reason==='complete'?faultSize:'검증 미완료'}`;
+ const lines=[`${fmt(area.length)} × ${fmt(area.width)}m · ${profile.boats}척 · 1Hz · ${profile.payload}B · 안테나 ${fmt(profile.receiverHeight,1)}m · 파고 ${profile.waveHeights.join(' / ')}m`];
+ if(candidate){
+  lines.push(`지도 · 중계 ${count(candidate)}대 ${!verified?'가장 가까운 후보':'배치'} · 정상 ${candidate.section.passed}/${candidate.section.total}초 전원 수신 · 예약 ${fmt(candidate.budget.totalMs,2)}ms`);
+  if(candidate.faults.length){
+   const weakest=candidate.faults.reduce((a,b)=>a.passed<b.passed?a:b);
+   lines.push(`중계 한 대씩 끄기 · ${designPasses(candidate.faults)}초 전원 수신 · 최소 ${Math.min(...candidate.faults.map(row=>row.minReceived))}척`);
+   if(weakest.firstFailure){
+    const f=weakest.firstFailure, site=candidate.sites.find(site=>site.key===f.offlineRelay);
+    lines.push(`중계 ${site.label} 장애 예 · 첫 수신 없음 ${f.uncovered}척 · 중계에서 멈춤 ${f.stranded}척`);
+   }
+  }
+ }
+ if(!resilientMinimum)lines.push(`${checked}/${eligible}개 배치 검토 · 1초 슬롯 기준 최대 ${timeCapacity}대`);
+ if(error)lines.push(error);
+ $('ble-design-summary').textContent=lines.join('\n');
+ $('ble-design-map').hidden=!candidate;
+ $('ble-design-result').showModal();
+ if(candidate)drawBleAreaDesign(candidate,area);
+}
+function drawBleAreaDesign(candidate,area){
+ const {ctx,w,h}=canvasContext($('ble-design-map'));
+ const scale=Math.min((w-48)/area.width,(h-24)/area.length);
+ const x=m=>w/2+m*scale, y=m=>h/2+((area.minY+area.maxY)/2-m)*scale;
+ ctx.fillStyle=color('--water');ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle=color('--map-guide');
+ ctx.strokeRect(x(-area.halfWidth),y(area.maxY),area.width*scale,area.length*scale);
+ ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x(-area.halfLine),y(0));ctx.lineTo(x(area.halfLine),y(0));ctx.stroke();ctx.setLineDash([]);
+ ctx.font='11px system-ui';
+ for(const site of candidate.sites){
+  const px=x(site.x),py=y(site.y);
+  ctx.fillStyle=color(site.role==='relay'?'--pin':'--blue');
+  ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=color('--text');ctx.fillText(site.label,px+5,py+3);
+ }
+}
+function designPasses(stats){
+ return `${fmt(stats.reduce((sum,s)=>sum+s.passed,0))}/${fmt(stats.reduce((sum,s)=>sum+s.total,0))}`;
+}
+function drawBleDesign(result){
+ const {ctx,w,h}=canvasContext($('ble-design-map'));
+ const {sites,profile,plan}=result;
+ const extent=Math.max(...sites.map(site=>Math.abs(site.x)),1);
+ const x=meters=>w/2+meters/extent*(w/2-52);
+ const y=meters=>h-23-meters/profile.legLength*(h-48);
+ ctx.fillStyle=color('--water');ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle=color('--map-guide');ctx.setLineDash([5,4]);
+ ctx.beginPath();ctx.moveTo(x(-extent),y(0));ctx.lineTo(x(extent),y(0));ctx.stroke();ctx.setLineDash([]);
+ const byKey=new Map(sites.map(site=>[site.key,site]));
+ if(plan.sinks.length===1){
+  ctx.strokeStyle=color('--blue');ctx.setLineDash([3,4]);
+  for(const key of plan.relays){
+   const next=plan.relayNext?.[key]??(plan.cacheDownstream&&['windward','west'].includes(key)?'east':plan.sinks[0]);
+   const from=byKey.get(key), to=byKey.get(next);
+   if(!from||!to)continue;
+   ctx.beginPath();ctx.moveTo(x(from.x),y(from.y));ctx.lineTo(x(to.x),y(to.y));ctx.stroke();
+  }
+  ctx.setLineDash([]);
+ }
+ ctx.font='11px system-ui';ctx.textAlign='center';
+ for(const site of sites){
+  const px=x(site.x), py=y(site.y);
+  ctx.fillStyle=color(site.role==='relay'?'--pin':'--blue');
+  ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=color('--text');ctx.fillText(site.label+(site.role==='relay'?' · 중계':''),px,py-9);
+ }
+}
+function openRadioValidation(scope){
+ validationTarget=scope;
+ const lora=scope==='lora';
+ $('radio-validation-title').textContent=`${targetLabel(scope)} 조합 검증`;
+ $('radio-validation-scope').textContent=`${fmt(base.boats)}척 · 1Hz · ${fmt(base.payload)}B${lora?' · TDMA':''} · ${fmt(base.power)}dBm`;
+ const options=radioValidationOptions[scope];
+ $('radio-lora-mode').value=options?.reliability===false?'ranges':'reliable';
+ $('radio-lora-power').value=options?.maxPower??20;
+ $('radio-max-wave').value=options?.maxWave??2;
+ $('radio-validation-timing').value=options?.timing??(options?.includeGrouped?'all':'standard');
+ syncRadioValidationControls();
+ $('radio-validation-settings').showModal();
+}
+function syncRadioValidationControls(){
+ const lora=validationTarget==='lora';
+ const reliable=lora&&$('radio-lora-mode').value==='reliable';
+ $('radio-lora-mode-label').hidden=!lora;
+ $('radio-lora-power-label').hidden=$('radio-lora-power').disabled=!reliable;
+ $('radio-validation-timing-label').hidden=reliable;
+ $('radio-validation-parameters').textContent=reliable
+  ? 'RC 한 대로 4–8채널, 안테나 높이와 거리 기반 출력을 비교합니다. 다섯 ILCA 배치에서 매초 전원 수신을 확인합니다.'
+  : (lora?'LoRa 탭의 채널 수·SF·대역폭 범위에서 조합합니다.':'BLE 탭의 중계 비율·TTL·광고 반복·스캔 듀티 범위에서 조합합니다.')+' 다섯 ILCA 배치에서 1초 내 전원 수신을 확인합니다.';
+}
+$('radio-lora-mode').onchange=syncRadioValidationControls;
+$('open-lora-validation').onclick=()=>openRadioValidation('lora');
+$('open-ble-validation').onclick=()=>openRadioValidation('ble');
+$('radio-validation-form').onsubmit=event=>{
+ event.preventDefault();
+ const options={maxWave:$('radio-max-wave').valueAsNumber,timing:$('radio-validation-timing').value};
+ if(validationTarget==='lora'){
+  options.reliability=$('radio-lora-mode').value==='reliable';
+  options.maxPower=$('radio-lora-power').valueAsNumber;
+ }
+ radioValidationOptions[validationTarget]=options;
+ persist();
+ $('radio-validation-settings').close();
+ startFast({target:validationTarget,options});
+};
+$('open-radio-result').onclick=()=>$('radio-validation-result').showModal();
+$('radio-result-snapshots').onclick=()=>{
+ $('radio-validation-result').close();
+ selectTab('history');
+ $('open-snapshots').click();
 };
 $('objective').value=target;$('objective').onchange=()=>resetSearch();$('search-mode').onchange=()=>resetSearch();
 $('strategy').value=resolveStrategy(saved.strategy,saved.modelVersion);$('strategy').onchange=()=>resetSearch();
@@ -460,7 +747,12 @@ function displayResult(){return view==='best'?explorer?.best:view==='replay'?rep
 function fleetScore(report){return `${report.fleet.complete}/${report.fleet.rounds.length}`;}
 function fleetPassed(report){return report.fleet.complete===report.fleet.rounds.length;}
 function targetLabel(value){return value==='both'?'BLE·LoRa 모두':value==='ble'?'BLE Mesh':'LoRa';}
-function configSummary(c){return `${c.boats}척 · ${c.spacing}m · 파고 ${c.waveHeight}m · ${c.speed}kn · SF${c.sf}/${c.bw}k · ${c.channels}ch · 중계 ${c.relays}% / TTL ${c.ttl} / ${c.repeats}회`;}
+function configSummary(c,scope='both'){
+ const scene=`${c.boats}척 · ${c.spacing}m · 파고 ${c.waveHeight}m · ${c.speed}kn`;
+ return scope==='both'
+  ? `${scene} · SF${c.sf}/${c.bw}k · ${c.channels}ch · 중계 ${c.relays}% / TTL ${c.ttl} / ${c.repeats}회`
+  : `${scene} · ${radioSettingsLabel(scope,c)}`;
+}
 function snapshotSelection(){
  const selectedValue=$('snapshot-select').value;
  return selectedValue===''?null:snapshotChoices[Number(selectedValue)];
@@ -468,8 +760,14 @@ function snapshotSelection(){
 function saveBestSnapshot(result,snapshotTarget=target){
  if(!result.rank?.feasible)return false;
  const configKey=JSON.stringify(result.config);
- if(bestSnapshots.some(snapshot=>snapshot.target===snapshotTarget && snapshot.modelVersion===MODEL_VERSION && JSON.stringify(snapshot.config)===configKey))return false;
+ const validationKey=JSON.stringify(result.validation??null);
+ if(bestSnapshots.some(snapshot=>snapshot.target===snapshotTarget && snapshot.modelVersion===MODEL_VERSION
+  && JSON.stringify(snapshot.config)===configKey && JSON.stringify(snapshot.validation??null)===validationKey))return false;
  const snapshot={savedAt:new Date().toISOString(),modelVersion:MODEL_VERSION,iteration:result.iteration,target:snapshotTarget,config:result.config,rank:result.rank};
+ if(result.validation){
+  snapshot.validation=result.validation;
+  snapshot.label=`${targetLabel(snapshotTarget)} 조합 검증${result.validation.stopped?' (중단)':''} · ${radioSettingsLabel(snapshotTarget,result.config)}`;
+ }
  storeSnapshot(snapshot);
  return true;
 }
@@ -483,20 +781,42 @@ function storeSnapshot(snapshot){
 }
 async function loadValidationSnapshot(){
  try{
-  const response=await fetch(new URL('./lora-100-best-snapshot.json',import.meta.url));
-  if(!response.ok)throw new Error(`HTTP ${response.status}`);
-  const snapshot=await response.json();
-  if(!bestSnapshots.some(saved=>saved.id===snapshot.id))storeSnapshot(snapshot);
+  for(const file of ['lora-100-best-snapshot.json','lora-100-reliability-2m.json']){
+   const response=await fetch(new URL(file,import.meta.url));
+   if(!response.ok)throw new Error(`HTTP ${response.status}`);
+   const snapshot=await response.json();
+   if(snapshot.rank?.feasible&&!bestSnapshots.some(saved=>saved.id===snapshot.id))storeSnapshot(snapshot);
+  }
  }catch(error){showError(`검증 스냅샷을 열지 못했습니다 · ${error.message}`);}
 }
 function showSnapshotSummary(){
  const snapshot=snapshotSelection();
+ const config=snapshot?.config;
  const heldOut=snapshot?.validation?.heldOut;
  const nominal=heldOut?.jitter?.[snapshot.config.jitter];
  const nominalLabel=nominal?`\n기준 지터 ${snapshot.config.jitter}ms · ${fmt(nominal.pass)}/${fmt(nominal.total)}회 통과`:'';
- const validation=heldOut?`\n별도 시드 검증 ${fmt(heldOut.pass)}/${fmt(heldOut.total)}회 통과${nominalLabel}`:'';
+ let validation=heldOut?`\n별도 시드 검증 ${fmt(heldOut.pass)}/${fmt(heldOut.total)}회 통과${nominalLabel}`:'';
+ if(snapshot?.validation?.kind==='common-scenarios-v1'){
+  const {screen,profile,maxGap,maxP95,slotMs,airtimeMs,guardMs,stopped}=snapshot.validation;
+  const waves=profile.waveHeights.map(wave=>fmt(wave,3)).join(' / ');
+  const timings=profile.timings.map(timing=>labels[timing]).join(' · ');
+  validation=`\n공통 ${fmt(screen.pass)}/${fmt(screen.total)} · 별도 시드 ${fmt(heldOut.pass)}/${fmt(heldOut.total)} 전원 수신`
+   +`\n파고 ${waves}m · ${timings} · ILCA ${profile.layouts.length}개 배치`
+   +(snapshot.target==='lora'
+    ? `\n슬롯 ${fmt(slotMs,2)}ms · 패킷 ${fmt(airtimeMs,2)}ms · 지터 여유 ${fmt(guardMs,2)}ms`
+    : '')
+   +`\n전체 검증 최대 공백 ${fmt(maxGap,3)}초 · 최대 P95 ${fmt(maxP95*1000,1)}ms`
+   +(stopped?'\n중단 전 검증을 마친 설정 중 최선':'');
+ }
+ if(snapshot?.validation?.kind==='lora-reliability-v1'){
+  const {screen,profile,slotMs,airtimeMs,guardMs,rough}=snapshot.validation;
+  validation=`\n파고 ${profile.waveHeights.join(' / ')}m · 공통 ${fmt(screen.pass)}/${fmt(screen.total)}초 · 별도 ${fmt(heldOut.pass)}/${fmt(heldOut.total)}초 전원 수신`
+   +`\nRC 안테나 ${fmt(config.receiverHeight,1)}m · 패킷 ${fmt(airtimeMs,2)}ms · 슬롯 ${fmt(slotMs,2)}ms · 클록 오차 예산 ${fmt(guardMs,2)}ms`
+   +(rough?.total?`\n파고 3m 추가 시험 ${fmt(rough.pass)}/${fmt(rough.total)}초 전원 수신`:'');
+ }
+ const access=snapshot && snapshot.target!=='ble'?` · ${labels[config.mac]}`:'';
  $('snapshot-summary').textContent=snapshot
-  ?`${configSummary(snapshot.config)}\n${snapshot.config.duration}초 시험 · ${labels[snapshot.config.reportTiming]} · ${labels[snapshot.config.mac]} · 시드 ${snapshot.config.seed}\n${rankSummary(snapshot.rank,false)}${validation}`
+  ?`${configSummary(config,snapshot.target)}\n${config.duration}초 시험 · ${labels[config.reportTiming]}${access} · 시드 ${config.seed}\n${rankSummary(snapshot.rank,false)}${validation}`
   :'아직 전원 수신 조건을 통과한 스냅샷이 없습니다.';
  $('snapshot-replay').disabled=!snapshot||busy;
 }
@@ -691,7 +1011,9 @@ function showBoat(){
  const loss=antennaLoss(config,pose,rc).toFixed(1);
  const path=b.path.length?b.path.map(i=>i<config.boats?String(i+1):result.scene.nodes[i].label).join(' → '):'전달 경로 없음';
  const flow=stats.capped?'':`예정 ${b.scheduled} · 송신 ${b.transmitted} · 수신 ${b.received}${b.received>b.timely?`(정시 ${b.timely})`:''}건 · `;
- const detail=`${flow}장착 ${pose.mountHeight.toFixed(2)}m · RC 방위 ${bearing}° · 방향 손실 ${loss}dB · RSSI ${channel.power(selected,rcId).toFixed(0)}dBm · ${path}`;
+ const power=kind==='lora'?loraTransmitPower(config,result.scene.nodes[selected],result.scene.nodes[rcId],sceneTime):config.power;
+ const rssi=channel.power(selected,rcId)+power-config.power;
+ const detail=`${flow}장착 ${pose.mountHeight.toFixed(2)}m · RC 방위 ${bearing}° · 방향 손실 ${loss}dB · RSSI ${rssi.toFixed(0)}dBm · ${path}`;
  $('boat-detail').textContent=detail;
  $('boat-detail').title=`${detail} · 유효 수직 높이 ${pose.height.toFixed(2)}m · ${(pose.speed/.514444).toFixed(1)}kn · 기울기 ${(pose.roll*180/Math.PI).toFixed(0)}° · 상대방위 0°는 선수`;
 }
@@ -1003,14 +1325,17 @@ $('validate').onclick=async()=>{
 $('export').onclick=async()=>{
  const summary = record => record ? {config:record.config,score:record.score,rank:record.rank,iteration:record.iteration} : null;
  const data={modelVersion:MODEL_VERSION,createdAt:new Date().toISOString(),base,keys:[...keys],searchLimits,target,mode:$('search-mode').value,strategy:$('strategy').value,paceMs:Number($('pace').value),current:displayResult()?.config,best:summary(explorer.best),records};
- const filename=`radio-search-${Date.now()}.json`,contents=JSON.stringify(data,null,2);
+ await saveJson(`radio-search-${Date.now()}.json`,data);
+};
+async function saveJson(filename,data){
+ const contents=JSON.stringify(data,null,2);
  if(desktopInvoke){
   try{await desktopInvoke('save_record',{filename,contents});}
   catch(error){showError(error.message ?? String(error));}
   return;
  }
  const blob=new Blob([contents],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
-};
+}
 function importRecord(contents){
  const data=JSON.parse(contents);
  if(!['0.1.0','0.2.0','0.3.0','0.4.0','0.5.0','0.6.0','0.7.0','0.8.0','0.8.1','0.9.0','0.9.2',MODEL_VERSION].includes(data?.modelVersion) || !data.current && !data.base)throw new Error('지원하는 모델 버전의 탐색 기록이 아닙니다.');
@@ -1039,3 +1364,8 @@ const observer=new ResizeObserver(()=>{if(!fastSession){drawSea();drawHistory();
 for(const canvas of historyCanvases)observer.observe(canvas);
 resetSearch();
 loadValidationSnapshot();
+setupLinkComparison({
+ getBase:()=>base,
+ saveJson,
+ openJson:desktopInvoke ? ()=>desktopInvoke('open_record') : null,
+});
