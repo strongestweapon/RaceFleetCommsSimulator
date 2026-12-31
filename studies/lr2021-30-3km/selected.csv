@@ -1,0 +1,3 @@
+﻿MHz,SF,kHz,copies,pre,TX_dBm,EIRP_dBm,rx_sens_dBm,margin_dB,air_ms,CCA_ms,slot_ms,used_ms,capacity,eligible,good_s,seconds,full_pct,worst_pct,mean_pct
+922.5,9,500,1,8,12.5,13.5,-127.5,11.9358,25.856,5,32.856,985.68,30,1,4668,4800,97.25,99.70833,99.90556
+2440,10,1000,1,8,10.0,11.0,-123.5,5.4358,25.856,0,27.856,835.68,35,1,850,4800,17.70833,91.6875,94.32014
